@@ -1,0 +1,15 @@
+{
+  "name": "MiSetupTracker",
+  "short_name": "MiSetupTracker",
+  "lang": "fr",
+  "description": "Composants, groupes, prix et achats de ton setup.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08080a",
+  "theme_color": "#08080a",
+  "icons": [
+    {"src": "./icon.svg?v=2.0", "type": "image/svg+xml", "sizes": "any"}
+  ]
+}

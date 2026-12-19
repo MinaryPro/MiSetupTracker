@@ -1,0 +1,461 @@
+'use strict';
+
+// Un seul flux et une seule opération de comparaison/écriture à la fois.
+// Le format RTDB reste /users/<uid>/setupTracker = {state, updatedAt}.
+function createCloud({storage, replace, editing, showToast}) {
+  const SYNC_CONFIG_KEY = 'setupTracker.syncConfig';
+  const byId = id => document.getElementById(id);
+  const conflict = byId('syncConflict');
+  let session = null;
+  let syncEnabled = false;
+
+  function loadSyncConfig(){
+    try{ return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || 'null'); }catch(e){ return null; }
+  }
+  function hashStr(s){
+    var h = 5381;
+    for(var i=0;i<s.length;i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
+    return String(h);
+  }
+  function friendlyErr(err){
+    var m = (err && err.message) || '';
+    if(err && (err.name === 'TypeError' || m === 'Failed to fetch' || m === 'Load failed')) return 'connexion impossible (hors ligne ?)';
+    return m || 'échec de connexion';
+  }
+
+  function updateSyncStatusUI(kind, ts, msg){
+    var label = document.getElementById('syncStatusLabel');
+    if(!label) return;
+    if(kind === 'connected'){
+      label.textContent = 'Connexion au cloud…';
+      label.style.color = 'var(--accent)';
+    } else if(kind === 'synced'){
+      var d = ts ? new Date(ts) : new Date();
+      label.textContent = 'Sauvegardé à ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+      label.style.color = 'var(--green)';
+    } else if(kind === 'error'){
+      label.textContent = 'Erreur : ' + (msg || 'échec de connexion');
+      label.style.color = 'var(--red)';
+    } else {
+      label.textContent = 'Non connecté';
+      label.style.color = 'var(--text-tertiary)';
+    }
+  }
+  function saveSyncConfig(cfg) {
+    try { localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg)); }
+    catch { throw new Error('Impossible de sauvegarder la session sur cet appareil.'); }
+  }
+
+  function normalizeRtdbUrl(value) {
+    try {
+      const url = new URL(value.trim().replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ''));
+      if (url.protocol === 'https:' && !url.port && !url.username && !url.password &&
+          /^([a-z0-9-]+\.)+(firebaseio\.com|firebasedatabase\.app)$/i.test(url.hostname)) return url.origin;
+    } catch {}
+    return null;
+  }
+
+  // ----- authentification (API REST Firebase Auth, sans SDK) -----
+  var AUTH_ERRORS = [
+    ['EMAIL_EXISTS', 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'],
+    ['INVALID_LOGIN_CREDENTIALS', 'E-mail ou mot de passe incorrect.'],
+    ['INVALID_PASSWORD', 'E-mail ou mot de passe incorrect.'],
+    ['EMAIL_NOT_FOUND', 'E-mail ou mot de passe incorrect.'],
+    ['WEAK_PASSWORD', 'Mot de passe trop court (6 caractères minimum).'],
+    ['INVALID_EMAIL', 'Adresse e-mail invalide.'],
+    ['MISSING_PASSWORD', 'Saisis un mot de passe.'],
+    ['USER_DISABLED', 'Ce compte a été désactivé.'],
+    ['TOO_MANY_ATTEMPTS', 'Trop de tentatives : réessaie dans quelques minutes.'],
+    ['OPERATION_NOT_ALLOWED', "La connexion par e-mail/mot de passe n'est pas activée (Firebase → Authentication → Sign-in method)."],
+    ['SIGNUP_NOT_ALLOWED', "La création de compte est désactivée dans ce projet Firebase."],
+    ['API key not valid', "Clé API Web invalide."],
+    ['API_KEY_INVALID', "Clé API Web invalide."]
+  ];
+  function authErrorMessage(code){
+    code = String(code || '');
+    for(var i=0;i<AUTH_ERRORS.length;i++){
+      if(code.indexOf(AUTH_ERRORS[i][0]) !== -1) return AUTH_ERRORS[i][1];
+    }
+    return "Échec de l'authentification" + (code ? ' (' + code + ')' : '') + '.';
+  }
+
+  function authRequest(kind, apiKey, email, password){
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + kind + '?key=' + encodeURIComponent(apiKey), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+    }).then(function(res){
+      return res.json().then(function(j){
+        if(!res.ok) throw new Error(authErrorMessage(j && j.error && j.error.message));
+        return j;
+      });
+    });
+  }
+
+  function disconnect() {
+    stopSync();
+    const old = loadSyncConfig() || {};
+    const {email, apiKey, baseUrl} = old;
+    saveSyncConfig({enabled:false, email, apiKey, baseUrl});
+    refreshSyncSettingsUI();
+  }
+
+  function stopSync() {
+    syncEnabled = false;
+    if (!session) return;
+    session.abort.abort();
+    session.stream?.close();
+    clearTimeout(session.timer);
+    clearTimeout(session.retry);
+    clearTimeout(session.renew);
+    if (conflict.open) conflict.close('cancel');
+    session = null;
+  }
+
+  function active(s) {
+    if (s !== session) return false;
+    const cfg = loadSyncConfig();
+    if (cfg?.enabled && cfg.uid === s.uid && cfg.baseUrl === s.baseUrl) return true;
+    stopSync();
+    refreshSyncSettingsUI();
+    return false;
+  }
+
+  function status(message) {
+    const label = byId('syncStatusLabel');
+    label.textContent = message;
+    label.style.color = 'var(--accent)';
+  }
+
+  function report(s, err) {
+    if (!active(s)) return;
+    if (err.expired) disconnect();
+    updateSyncStatusUI('error', null, friendlyErr(err));
+    if (err.transient || err instanceof TypeError) reconnect(s);
+  }
+
+  async function getToken(s) {
+    const cfg = loadSyncConfig();
+    if (cfg.idToken && cfg.expiresAt - Date.now() > 120000) return cfg;
+    if (s.refresh) return s.refresh;
+    s.refresh = (async () => {
+      const response = await fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.apiKey), {
+        method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(cfg.refreshToken),
+        signal:s.abort.signal
+      });
+      const json = await response.json();
+      if (!active(s)) return null;
+      if (!response.ok || !json.id_token || (json.user_id && json.user_id !== cfg.uid)) {
+        const expired = response.status === 400 || response.status === 401;
+        throw Object.assign(new Error(expired ? 'Session expirée. Reconnecte-toi.' : 'Renouvellement impossible.'), {expired, transient:!expired});
+      }
+      const fresh = loadSyncConfig();
+      fresh.idToken = json.id_token;
+      fresh.refreshToken = json.refresh_token || cfg.refreshToken;
+      fresh.expiresAt = Date.now() + Number(json.expires_in || 3600) * 1000;
+      saveSyncConfig(fresh);
+      return fresh;
+    })().finally(() => { s.refresh = null; });
+    return s.refresh;
+  }
+
+  function userNodeUrl(cfg) {
+    return normalizeRtdbUrl(cfg.baseUrl) + '/users/' + encodeURIComponent(cfg.uid) +
+      '/setupTracker.json?auth=' + encodeURIComponent(cfg.idToken);
+  }
+
+  function checkResponse(response) {
+    if (response.status === 401 || response.status === 403) throw new Error('Accès Firebase refusé.');
+    if (!response.ok) throw Object.assign(new Error('Serveur indisponible (' + response.status + ').'), {transient:response.status >= 500});
+  }
+
+  function acknowledge(s, text, updatedAt) {
+    if (!active(s)) return;
+    const cfg = loadSyncConfig();
+    cfg.lastHash = hashStr(text);
+    cfg.lastRemoteAt = updatedAt;
+    saveSyncConfig(cfg);
+    s.unconfirmed = null;
+    if (storage.text === text) updateSyncStatusUI('synced', updatedAt);
+    else schedule(s, 0);
+  }
+
+  // Après une réponse perdue, RTDB peut renvoyer les mêmes données avec des
+  // clés réordonnées et sans les champs nuls ni les collections vides.
+  function comparable(data) {
+    function clean(value) {
+      if (value === null || typeof value !== 'object') return value;
+      if (Array.isArray(value)) return value.length ? value.map(clean) : null;
+      const entries = Object.keys(value).sort().map(key => [key, clean(value[key])])
+        .filter(([,v]) => v !== null);
+      return entries.length ? Object.fromEntries(entries) : null;
+    }
+    return JSON.stringify(clean(data));
+  }
+
+  function choose(remote, local) {
+    byId('syncDetails').textContent = 'Cet appareil contient ' + JSON.parse(local).items.length +
+      ' fiche(s). Le cloud en contient ' + remote.state.items.length + ' au ' +
+      new Date(remote.updatedAt).toLocaleString('fr-FR') + '. Choisis la copie à conserver sur les deux appareils.';
+    conflict.returnValue = 'cancel';
+    return new Promise(resolve => {
+      conflict.addEventListener('close', () => resolve(conflict.returnValue), {once:true});
+      conflict.showModal();
+    });
+  }
+
+  // Un événement pendant une édition est relu après fermeture, jamais appliqué à la fiche ouverte.
+  function schedule(s, delay = 700, kind = 'check', event) {
+    if (!s || s !== session || s.paused) return;
+    if (s.pending?.kind !== 'restore') s.pending = {kind, event};
+    clearTimeout(s.timer);
+    s.timer = setTimeout(() => drain(s), delay);
+  }
+
+  async function drain(s) {
+    if (!active(s) || s.busy || !s.pending || s.paused) return;
+    if (editing()) {
+      status('Synchronisation après la modification…');
+      s.timer = setTimeout(() => drain(s), 600);
+      return;
+    }
+    const task = s.pending;
+    s.pending = null;
+    s.busy = true;
+    try {
+      if (!storage.current()) throw new Error('Copie modifiée dans un autre onglet. Recharge cette page.');
+      await reconcile(s, task);
+    } catch (err) { report(s, err); }
+    finally {
+      s.busy = false;
+      if (session === s && s.pending && !s.paused) {
+        clearTimeout(s.timer);
+        s.timer = setTimeout(() => drain(s), 100);
+      }
+    }
+  }
+
+  async function reconcile(s, {kind, event}) {
+    const cfg = await getToken(s);
+    if (!active(s)) return;
+    const url = userNodeUrl(cfg);
+    const signal = s.abort.signal;
+    let remote = event, etag;
+    const restoring = kind === 'restore';
+    const local = storage.text;
+    const missing = storage.raw === null;
+    const changed = hashStr(local) !== cfg.lastHash;
+    // Un événement SSE complet suffit en lecture. Avant une écriture, obtenir la révision serveur.
+    if (remote === undefined || (changed && !missing) || remote === null) {
+      const res = await fetch(url, {headers:{'X-Firebase-ETag':'true'}, cache:'no-store', signal});
+      checkResponse(res);
+      etag = res.headers.get('ETag');
+      remote = await res.json();
+    }
+    if (!active(s)) return;
+    if (local !== storage.text || editing() || !storage.current()) return schedule(s, 150, kind);
+    if (remote !== null) {
+      if (!Number.isFinite(remote.updatedAt)) throw new Error('Version cloud invalide. Copie locale conservée.');
+      remote.state = storage.normalize(remote.state, true);
+    }
+    if (restoring && !remote) return alert('Aucune sauvegarde disponible.');
+    if (!restoring && remote && !missing && s.unconfirmed?.ts === remote.updatedAt &&
+        comparable(remote.state) === comparable(JSON.parse(s.unconfirmed.text))) {
+      acknowledge(s, s.unconfirmed.text, remote.updatedAt);
+      return;
+    }
+    const differs = remote && remote.updatedAt !== cfg.lastRemoteAt;
+    if (!restoring && !missing && remote && !differs && !changed) {
+      updateSyncStatusUI('synced', remote.updatedAt);
+      return;
+    }
+    let useCloud = false;
+    if (restoring) {
+      useCloud = confirm('Restaurer ' + remote.state.items.length + ' fiche(s) du cloud sur cet appareil ? Une copie locale sera conservée.');
+      if (!useCloud) return;
+    } else if (missing && remote) {
+      // Une clé supprimée par le navigateur ne constitue jamais une suppression volontaire.
+      useCloud = true;
+    } else if (differs) {
+      if (!changed) useCloud = true;
+      else {
+        const choice = await choose(remote, local);
+        if (!active(s)) return;
+        if (choice !== 'cloud' && choice !== 'local') {
+          s.paused = true;
+          status('En pause. Choisis « Synchroniser » pour reprendre.');
+          return;
+        }
+        useCloud = choice === 'cloud';
+      }
+    }
+    if (local !== storage.text || editing() || !storage.current()) return schedule(s, 150, kind);
+    if (useCloud) {
+      await replace(remote.state, false, () => active(s) && !editing() && !s.pending);
+      if (!active(s)) return;
+      acknowledge(s, storage.text, remote.updatedAt);
+      if (restoring) showToast('Données restaurées');
+      return;
+    }
+    if (!etag) throw new Error('Révision cloud indisponible. Envoi suspendu pour protéger les données.');
+    const ts = Math.max(Date.now(), (remote?.updatedAt || 0) + 1);
+    status('Enregistrement dans le cloud…');
+    s.unconfirmed = {ts, text:local};
+    const response = await fetch(url + '&print=silent', {
+      method:'PUT', signal, headers:{'Content-Type':'application/json','If-Match':etag},
+      body:'{"state":' + local + ',"updatedAt":' + ts + '}'
+    });
+    if (!active(s)) return;
+    s.unconfirmed = null;
+    if (response.status === 412) return schedule(s, 100);
+    checkResponse(response);
+    acknowledge(s, local, ts);
+  }
+
+  function reconnect(s) {
+    if (!active(s)) return;
+    s.stream?.close();
+    s.stream = null;
+    clearTimeout(s.retry);
+    clearTimeout(s.renew);
+    if (!navigator.onLine) { status('Hors ligne · données sur cet appareil'); return; }
+    s.retry = setTimeout(() => openStream(s), s.delay);
+    s.delay = Math.min(60000, s.delay * 2);
+  }
+
+  async function openStream(s) {
+    if (!active(s)) return;
+    clearTimeout(s.retry);
+    clearTimeout(s.renew);
+    s.stream?.close();
+    s.stream = null;
+    const attempt = ++s.attempt;
+    try {
+      const cfg = await getToken(s);
+      if (!active(s) || attempt !== s.attempt) return;
+      const stream = s.stream = new EventSource(userNodeUrl(cfg));
+      const live = () => s === session && s.stream === stream;
+      stream.addEventListener('put', e => {
+        if (!live()) return;
+        s.delay = 2500;
+        try {
+          const message = JSON.parse(e.data);
+          schedule(s, 0, 'check', message.path === '/' ? message.data : undefined);
+        } catch { schedule(s, 0); }
+      });
+      stream.addEventListener('patch', () => { if (live()) schedule(s, 0); });
+      stream.addEventListener('auth_revoked', () => {
+        if (!live()) return;
+        const old = loadSyncConfig();
+        old.expiresAt = 0;
+        saveSyncConfig(old);
+        reconnect(s);
+      });
+      stream.addEventListener('cancel', () => {
+        if (!live()) return;
+        stream.close();
+        updateSyncStatusUI('error', null, 'Accès refusé par la base Firebase.');
+      });
+      stream.onerror = () => {
+        if (!live()) return;
+        status('Connexion interrompue · nouvelle tentative…');
+        reconnect(s);
+      };
+      s.renew = setTimeout(() => openStream(s), Math.max(60000, cfg.expiresAt - Date.now() - 90000));
+    } catch (err) { report(s, err); }
+  }
+
+  function startSync() {
+    stopSync();
+    const cfg = loadSyncConfig();
+    if (!cfg?.enabled || !cfg.refreshToken || !cfg.uid || storage.locked) return;
+    if (!normalizeRtdbUrl(cfg.baseUrl)) return updateSyncStatusUI('error', null, 'URL Firebase invalide.');
+    syncEnabled = true;
+    session = {uid:cfg.uid, baseUrl:cfg.baseUrl, abort:new AbortController(), delay:2500, attempt:0};
+    updateSyncStatusUI('connected');
+    openStream(session);
+  }
+
+  function refreshSyncSettingsUI(){
+    var cfg = loadSyncConfig();
+    var loggedIn = !!(cfg && cfg.enabled && cfg.refreshToken);
+    var loginBox = document.getElementById('syncLoginBox');
+    var accountBox = document.getElementById('syncAccountBox');
+    if(loginBox) loginBox.style.display = loggedIn ? 'none' : '';
+    if(accountBox) accountBox.style.display = loggedIn ? '' : 'none';
+    if(loggedIn){
+      var em = document.getElementById('syncAccountEmail');
+      if(em) em.textContent = cfg.email || '';
+    } else if(cfg){
+      var urlField = document.getElementById('syncDbUrl');
+      var keyField = document.getElementById('syncApiKey');
+      var mailField = document.getElementById('syncEmail');
+      if(urlField && !urlField.value) urlField.value = cfg.baseUrl || '';
+      if(keyField && !keyField.value) keyField.value = cfg.apiKey || '';
+      if(mailField && !mailField.value) mailField.value = cfg.email || '';
+    }
+    if(!loggedIn && !syncEnabled) updateSyncStatusUI('signedout');
+  }
+  // ---------- sauvegarde cloud : UI ----------
+  function doAuth(mode){
+    var baseUrl = normalizeRtdbUrl(document.getElementById('syncDbUrl').value);
+    var apiKey = document.getElementById('syncApiKey').value.replace(/["'\s]/g, '');
+    var email = document.getElementById('syncEmail').value.trim();
+    var password = document.getElementById('syncPassword').value;
+    if(!baseUrl){ alert("URL invalide. Colle l'URL de ta Realtime Database, du type https://ton-projet-default-rtdb.europe-west1.firebasedatabase.app"); return; }
+    if(!apiKey){ alert("Colle la clé API Web de ton projet Firebase (Paramètres du projet → Général)."); return; }
+    if(!email || !password){ alert('Saisis ton e-mail et ton mot de passe.'); return; }
+    if(typeof EventSource === 'undefined'){ alert("Ton navigateur ne supporte pas la synchronisation en temps réel."); return; }
+
+    var btnIn = document.getElementById('syncSignInBtn');
+    var btnUp = document.getElementById('syncSignUpBtn');
+    btnIn.disabled = true; btnUp.disabled = true;
+    updateSyncStatusUI('connected');
+    authRequest(mode, apiKey, email, password).then(function(j){
+      var old = loadSyncConfig();
+      var sameAccount = old && old.uid === j.localId && old.baseUrl === baseUrl;
+      saveSyncConfig({
+        enabled: true, baseUrl: baseUrl, apiKey: apiKey,
+        email: j.email || email, uid: j.localId,
+        idToken: j.idToken, refreshToken: j.refreshToken,
+        expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000,
+        lastHash: sameAccount ? old.lastHash : undefined,
+        lastRemoteAt: sameAccount ? old.lastRemoteAt : undefined
+      });
+      document.getElementById('syncPassword').value = '';
+      refreshSyncSettingsUI();
+      startSync();
+    }).catch(function(err){
+      updateSyncStatusUI('error', null, friendlyErr(err));
+    }).then(function(){
+      btnIn.disabled = false; btnUp.disabled = false;
+    });
+  }
+  document.getElementById('syncSignInBtn').addEventListener('click', function(){ doAuth('signInWithPassword'); });
+  document.getElementById('syncSignUpBtn').addEventListener('click', function(){ doAuth('signUp'); });
+  byId('syncSignOutBtn').addEventListener('click', () => {
+    disconnect();
+    showToast('Déconnecté');
+  });
+  function manual(kind) {
+    if (!session) startSync();
+    if (!session) return;
+    session.paused = false;
+    schedule(session, 0, kind);
+  }
+  byId('syncNowBtn').textContent = 'Synchroniser';
+  byId('syncNowBtn').addEventListener('click', () => manual('check'));
+  byId('syncRestoreBtn').addEventListener('click', () => manual('restore'));
+  window.addEventListener('online', () => { if (session) openStream(session); });
+  window.addEventListener('storage', e => {
+    if (e.key === SYNC_CONFIG_KEY && session) active(session);
+  });
+  refreshSyncSettingsUI();
+  startSync();
+  return { refresh:refreshSyncSettingsUI, changed() {
+    if (!session || session.paused) return;
+    status('Enregistré ici · synchronisation en attente');
+    schedule(session);
+  }};
+}

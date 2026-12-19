@@ -1,0 +1,31 @@
+# Historique de MiSetupTracker
+
+## 2.0 — Proposition du 19 décembre 2026
+
+### Inventaire et prix
+
+- Accès direct à l’ajout de matériel, création du premier groupe à vide et duplication d’une fiche sans altérer l’original.
+- Recherche par mots sans accents sur le nom, la marque, le groupe, la catégorie et les notes. Les résultats d’un groupe se déplient pendant la recherche.
+- Graphique des douze derniers prix unitaires et conservation de l’historique complet.
+- Totaux en centimes et décompte des quantités. Correction du doublon entre remise du groupe et économies individuelles.
+- Validation des quantités, des montants et des nouveaux liens. Les groupes créés depuis une fiche restent provisoires jusqu’à l’enregistrement.
+- Tri manuel à la souris, au clavier ou au toucher et restauration des catégories d’origine masquées.
+
+### Interface
+
+- Navigation responsive, filtres explicites, menus accessibles et prise en compte de la réduction des animations.
+- Thèmes sombre, clair et système, visibilité du bilan mémorisée sur l’appareil.
+- Raccourcis clavier, ordre de tabulation des fenêtres et retour du focus après fermeture.
+
+### Fiabilité et fonctionnement hors ligne
+
+- Validation avant import, confirmation du remplacement et copie de secours dans IndexedDB. Un échec de quota conserve aussi la copie précédente.
+- Protection des modifications concurrentes entre onglets et appareils. Le choix d’annuler un conflit met la synchronisation en pause.
+- Vérification de la révision avant envoi. Réconciliation après une réponse perdue et restauration depuis le cloud si la clé locale manque.
+- Téléchargement et optimisation des images des composants et des groupes.
+- Cache de l’application uniquement, rapports PNG et PDF multipage générés en local.
+- Séparation des modules et tests sur données fictives. Lors d’une édition sans changement de place en ordre manuel, seules les cartes concernées sont actualisées.
+
+## Version d’origine
+
+La révision [180e0bc](https://github.com/MinaryPro/MiSetupTracker/commit/180e0bca20bbd0184b40ba29c7bca8bfe9903122) contenait le site dans un seul fichier HTML, avec sauvegarde locale, groupes, catégories, historique, import et export, et synchronisation Firebase par e-mail.
