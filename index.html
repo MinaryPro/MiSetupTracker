@@ -2,806 +2,88 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MiSetupTracker">
 <meta name="theme-color" content="#08080a">
 <meta name="format-detection" content="telephone=no">
-<title>MiSetupTracker</title>
+<title>MiSetupTracker 2.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a84ff%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%235e5ce6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23bf5af2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2210%22%2F%3E%3Cpath%20d%3D%22M27%208v8%22%2F%3E%3Cpath%20d%3D%22M37%208v8%22%2F%3E%3Cpath%20d%3D%22M27%2048v8%22%2F%3E%3Cpath%20d%3D%22M37%2048v8%22%2F%3E%3Cpath%20d%3D%22M8%2027h8%22%2F%3E%3Cpath%20d%3D%22M8%2037h8%22%2F%3E%3Cpath%20d%3D%22M48%2027h8%22%2F%3E%3Cpath%20d%3D%22M48%2037h8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAABmJLR0QA/wD/AP+gvaeTAAATDUlEQVR4nO3de5AcxX0H8O9vdm9futNJSCCHREISBI5DsUCAYyNARqKQMMHYchHFIKpQRKiQRyX+I+8/8qikYqUqqdgVgwOUcYgUCnBC+ZBLAiOBYkXiUeKkSFx0QpxAh1xIoNe99nk7+WN2Zmdm59E9t7vTM9u/P65u9vHrnpnPzvbOTHdT7m9VAqCCoAIgALVF6Isqqdqj+oOq9n/tUX1Rf41az6NlrucxZTaerZdrykMAGvLob7TkMVXY9HpLhdWGGrrW371c1bpolKuaF03lqg3V0BbVhmror7dXg7nchjwNW9hUrjWPtrNs9TfKVaQMhnI7UQapUKQMKcNapXr9FSnDs9zOlUGAYipYyrCV29EyUGtz2N8vZUDKgHbkkDKkDFsNtUVFypAybDU06q9IGdZypYx6/Y0GqZQBKcNWf0XKkDIcZWhHDikDUoat/lpmRcqQMmz1N8pVnN4vZUgZIPMZUinDVK6UARhnSKUMU7lSRq1cxfQGKUPKsJSbjKuM2/sTG1d1XbdQATA0Wt36RnnvUKUpMlYuS25Yne5blABw9KPpF3YX9x8px08GAXTJX03HT8bvfSW1eU0XrPGD10pP/KQ0QxmP3pt56K60LfO2VwpPDxRiJgPG/RxO74+qjNv7E40yAPzmnalbr0vYqsF7zGiUAeDBtZlblnUhXjKo/lM2LjIAbFzlIEOLB7+cCiyDgA2rHWRocf+adMxkoPZTNkYyCNDaGY7Rv1AJLAOA1s5wjGuuSMRMBkE/QxobGVDVXNp4rT1yaQosg1Rk3TNrT8VJBiy3CcZCBhgimAzAJ3nMZFD9NsG4yHD9aJsrjyAyfDPDsr6Rl0GmBmlHyNDrImXYy22UAZBiFBYPGf57sTUy9DVCbGQQoMRNhl+rI7AMYsocHxmwXJVFHGSwfMpbIaO2YjGSQfWrsoiNDJ/dGFgGK7u4yKD6kaMzZJhTGcmlDEcZMHrZG4VFXYbvXgwsg3zlxUsGAUrcZDAdOwLJ4GnqxkAGLP1WEAcZvkcOI3lzZZhTxUMG1futQMpguqfLMzOA+MigWr8VxEcGk48WyKhFjGTANOyTrd5Shl2Gf/J4ySCYetmb6h1lGTwXZvlksDdIYyEDlquyiIMMpoNHvSAOGayZ4yKDLD3epAzolXGW4XPoiJkMql2VRXxkMPlogQzjJbGRAYdxSKUMj3J9k5vyRF0GwTYOafRlGOW6R1AZrA3SmMiAZRzSjpDRWA29Mn4y2I4c8ZFBTldlIy9jquhqZLLgWC6rjHzBNfNUQY2ZDAJo0V8UIyRjfi+tWpZcvjRx2RxlXg9dOoeyKZaPdDhRrqhTefXTs9UTo5Wh4fK7h0vjE9WoyABAi/68CP89hHBlpJJYf0tq7Y3J/oUJEheDT1SrePtgcftP80eHS9ojQsvQcIgsI0G44/PJ3783ffk8135skYsDh4pP/fv42XNVCCwDAF1hHDnEk3H5JcqWhzN9C107IUY38nn1P/5r4tVdedV8jBRKhqlBKpyM5UsSz/xhLpYyAGSztPnBnt/ZPDuZgJgyCEiKKWPtiq6/fCDTFU8Y9Vi1MtM9i77zxMVSsb4pIIYMAIqAMm5YmugEGVrceH36j/9gTiIhnAxq7LcSuozL5ypbNmU7RIYWy/pTD9zfo/0vjgyAlIY9hBBlJAhbNmXmdhuZOiXuWZf70q9mhJJB5jOkocsgYN2NXXFtgfrGIw/P7ukh85ZBqDJIb5AKISOVxG9/JeWx+Yx452hl97vlwyOV0+fVYslo6ge/omZd36bd7ZdM0i9+LnHT9el1a7Jze33O0+SytP6+7me3jgkiA0BSEBlQsf6W1Ofm+mzB0TPVbz+X/9/jFVM1BJUBoFJRT35cOflxZedrU9/8Rvfa1Vnv07tr7si++urk6dPTjuW2WQaZbhMM/7rJ2huTXlsOOHi88ug/TURFhrmG+bz6zNbxJ384Nl31WsFkku5eN8ux3PbLgH6bYPgyLu2lfs/WxuiZ6p89PTUxad/u4svQ/1d3/3f+h1vHPNYRwM03ZRKKvdxQZFBjv5VQZAC4fVnS+5D77efykZahLf50d37v/oLHavb2Kn19KRFkkGrttxKWDAKWL/U6bLxztBLFbxP9f9W8uO358aL7HScAVtyQFkEGYJ8dMhwZAC7t9Tpu7B4sm6oRYRkALlyo7vlZ3mNlF1yWFEEGWQZvQWgyoKrzZ3v9TtEOGzGQoS2++bbXN8v8+QnAmj8MGWiYrjwcGeR35Pj0omqqVbRlAOroaMVjZefNS4ggo37kCFcG4DU4MIBC0djQkZdBwNSU1y/abK5x74Ygg0zTlYcpw8uFpdw4yGBZXxFkwN5vRcowikArZXj9WKlXIFwZBFJEkEH+G0vKsKxmG2SgcXZIYyVFktFYDb0y0ZRhPOu5viHLINvskMZKCiXDiA6Rob08dBkEJI1VMlaSUYYxw57H/CaMkfc8Y2grF2wyvvgrXevvzFy9OOn9O2gmUSiqH4yUt7+Sf/dQwVZDfdFdpGc8/tSCdGam1S4W1NGR8p6dU0ODpQAyAH12SHDKcJxhL3D47j9eGZvuy/7G3dlmVc8tMmm67trUddemXtqefP5HE2CX4fdZmLkMLclV/amr+lO7BiZ3vjgJThlkna58pjPstTS4jhltkGGOr//arBXXp9lltOpQ5hJrvjrr2hvSvDJgGYeUuZ3hMcNei4KrnbH+zkybqwfgnrU57R/RZGixal0WnDKoPg4pTwvUY4a91gV7C/TqxT43DbUirlzSBWYZ7fexcGkXrwyq3c/B+duE5xdGc4Lrt0nrWqAekcmQsDIAVFVuGXCaHVJb9PrV+n+jnje7tSK4frWGFny9CtoZp06UwSmDGmaH1B71OZ+x9Y1yS9fEMVhlhHBcq4WwMgDs3ZHnlQHr7JDao/5nuvYOVX7wWqllK+IQ7DLCPXgwymhzJV8fmDw6WBtLgV0GaSfBwCNDW/8nflI6/OH0g19O9TfpJJj/qQ7ER4ZvPYsFdeanOkoFdXSkvHdHPpgMAtXPkPKeHd/7XuV/3qswnh0n09ll67O117/xL3M81pNdhu8Wve+Rz7Q8+hutG8Xz7PjzzyzwSs0hw6ea3/qt0/qLqeG9jotBzo57ZiaYGqQtvG7iK8M/OK+beERgGewXCBnvHfdNFa4M0hukIcvw3e7NkqG9QcrwzFwvVxFfBhjLtf4md4vAMth2Kmt/E7884csg03Tl1vVprwzGD9PMZdQibBms6xuqjBqOOMnwvRreIhkOmfW/EZUB2xnSsGTw7lHvO3e8I7AMtoYRkwxGH+HKoIZhn0KSwbPdGe/p8s/Gf08Xa2b9b6RlwDpduaAyzKlClOGbnF1GoFTtlkF+45C2SQbjxpq5DL0OzZdhSegngwNxeDKgT8YjtAw0lusuw9+ZGD2ReFKFI4PcxyFtqwz/7cVz7zhLBJHBkJlRBqOPcGWQyzikbZfB3iD1k8HxuZQyPGXA2iANTQbrHmWS4bMbA8vwrSS7DLZUIcuwzQ6J8GQw7FE2GUzOWiBDezmjDGLIF7oMWKcrF1SG8ZJwZfieqYuZDDIN+xSmDKadasrjJYOtcRBEBkezg2kPeWcKXQYZXRMQrgzWBilrv1a/VEFksGRukgyn97ZdBrSuCQhbBtv2aoIMGOU2WwZcN7exSLbXcKQKQwY1DowfdRlM2QLJ4PLBsodYU4UkA7aB8blkrFyW3LA63bcoMfNORP697Jsnw+c+0BlEE2X83VOXpppxg/HPRypv78i/79TLHn4yyDwwPpeMR+/NPHRXeoa1N4Lp1nPjH7bxM0IJrs+uR8xchpZkcX/X4v6ufQNTe16YAqcMahiHlPWY0UQZ7NEhMpoet3w1d9UNKV4ZsI5DytrO2LBaynAI3u/7dsYX7s46VcZLBpnGIeVogfYtavdkSuwy2r/dzcEoo/2V/IWlSV4Z0Mch5fttEsJHlEdGvhDCIaSQV4WVAdR2GZcM0i7Zc8kA1OGT0y1cD6dgl0EqRk6E0M/7pN6NnblXQVvj9IkKrwyyzA7JJoOAF3YXW7omTsHRE2n7K15zErQodu2c5JHRbh7v1HvZs8qAyzikPme69h8pb3vFa9z/pge7DALePVR4aftkO6u3c2DyyGCRqydSO+PNgamRwRI4ZVDtJBiPDG3x6YHC0Mj0/WvS11zRhJNghaKa8U3C1eP5RxPvHy/fszZ35ZKuTDPOGThGsaB+NFLetZNbhm+FSgW1KSfBPhmpvLMjH0wGGsYh5Tg7vv9I+c0jJcaz4/pH3/Us9ctPzvdaUf6eSIMHi4MHi7b6N5Zrz2zZZC0cKdY7/uaRz2ZervVBbhlkdGoCpwzoW9ZSm6AymK/KanXwl2GtsHAyWHyELoNM45CGKYNxY0HKYCvX+mBAGTAPwSBltE2G7yqLIIOMIRhElqHXIT4yjK3ttb6ByrU+OCMZMPeyr7+i7TL8P0lSRttlkLVBCoQlQ8VU3mub5bKmdYi+jEzW6+NQzKsByrU+2AQZZB0YPzQZBHx61uuU/KJfspyPibQMAnrnel25HL9QFUEGGs6QhiMDUD877zUq8sqbM9YqRVgGgCV9XjMLjJ+viiCDrDM1hSaDgE/OeB05Vt+WuaS3PsGDrYa2+gsug4DPf9Hrhpjx89Ps5VofbKYMmBqkYcoA8Nag18W8dJo2/np3PGRc2Z9a2p/yWNmTw2URZBBIEUEGVAwNly+OeX2z3PalzF132L5cjApHRkauW/n65h6P1VRVHDtQYinX+mDzZVBtSg29ZmHJIKBaxZsHfO4EeHjj7NW31W930yscGRmzupWHvtV7yQKv1uip4+WJi1URZMBpYHztbwhzLw68mq9UvH7QJhQ8umn2po09We2XbaRkXNmfeuyv515xjc8kV4f3FQWRQUBi8Rf+FALIADA5UZ3dk/jlpV6bjwhXLe1adWs2naJ8vpqfUqtVcWWkMzTvsuSym9N3f7N7zfpZ2W6fGa4ufDr98pMTqAohAwCt+t3zIsjQzoH2dCvf2zIv53mOKMbx0uNj7+2rNTgQuoyGcUhDnsl3YqL6r/827rrxYh2nPigP7RdIBlmHfRJijuf9bxVe3jnlsgFjG5MXq//53XFVdd2R1gfbIQOmHm9CyNAOY8+9OHFkqK0zQYUb02X1xX8eGztbdduR1gfbJIPq93MII4OA6ar6D9+5cOBg++9xDyGmy+qPvz/x8fsV0WSgdj+HSDK0pKWi+o/fvbB7TwidDNoZU+PVbVvGht4qCiiDgMSSm/7EUhsBZNTuIlAxeKg4Nq5ec3Wqq8vIHZ849UF529+PnRmdFlMGAbT6sXMCyqhnUzGnlx7Y0HPryrZOT9/SGDtb/dmPJw++XhStBWpfXPPYOQgsw8jTd3Vq3V25FSsyiXb34m5aqCpOHS8f3lccfL1QrQDu+8b6YEgyarNDQnQZBAwPl4aHSz2zlOXL0319XYsWdc2bl8jlSORvnFJBHTtXnbhYHTs7ffJY+diBkjjXTXxlAKA7Hzsnvgyus+OPP7XAbVLWYkGdyaycHqMxlQqqID2RmiaDbxzSKMggwGO6Xu2pYDLIczSmVD2zW6qIySCOcUgjIsM3Astgy+yWKnoywDoOaXRk+O7F2PdEcloMIoOYxiGNlAzfXei0URoXo93fpCkyYB0YX8qQMkzPqvUGaUxkMPoIICNo5qjKIK9xSKWMzpYB13FIIyvDdy8GlsGfOdoyyHkc0ijL8N2FjS9mlMGZOfIy4DAOqZQhZeh/lZjJYNyLAWQQQ+44ySDb7JCm56QM24s7TgbMs0OanouwDN99GFgGQ+ZYySDjJJjpuWjLYPyIB5DhnzdeMqBdlTU9J2XYMneuDGrstxJ1GQx7cUazcvqkjpEMsvVb6QAZTu+VMly2dr3fSjxk+O7FwDJ4M7MkFFkGGf1WYiPDdxdaXswjgysze0JhZcB0m6D+kJQhZeh/TYO3IA4yGPdiABl88pgTCiuDLOOQShlShnXRdptg5GUQUHSfALCQVwPLIKDknrlh2OHIyyDrbYJxkEHA6IjrBICn9Gn6rO9l3ZE/H6m4ZQ42w573ipgWQ5ABc7+VeMgAsMd97Je99XnwguzIt3e49voPNsOeyDJInx0yPjIIGBos7RpwmADw9YHJo4NF64v5duT7g6V9Aw7yAs+wx/Di0GQQkOhb8UdxkqEl/GCo/PGHldm9SnePMl3Bh8fKLz878dauvP8G9Sv3o/fKn5yodM9Rcj3KdAWnjlVee3by0K5C4ITCygBAX9t8BoiVDPuzM2iBxu8qPFe52m2CUoaU4VCuvd+KlMFSbtMTCiiDbP1WpAyWcpueUEwZZJ2MR8qQMizPGpPxSBlShv1ZbTIeKUPKcHhWkTJYym16QvFlkNPskFKGlFFbtM0OKWVIGfVF8+yQUoaUYVmsT1cuZUgZtq2tSBmOzzY9YeRkkKnNIWVIGcZibWubxiGVMqQMPaG2qEgZLivS6TKooUEKfVHK6HQZAP4fCiuQlYYOYRAAAAAASUVORK5CYII=">
-<style>
-  :root{
-    --bg: #08080a;
-    --bg-elevated: #101013;
-    --surface: #16161a;
-    --surface-hover: #1c1c21;
-    --border: #26262b;
-    --border-soft: #1c1c20;
-    --text: #f5f5f7;
-    --text-secondary: #98989d;
-    --text-tertiary: #616166;
-    --accent: #0a84ff;
-    --accent-soft: rgba(10,132,255,0.14);
-    --accent-dim: #0a4a8f;
-    --green: #30d158;
-    --green-soft: rgba(48,209,88,0.14);
-    --red: #ff453a;
-    --red-soft: rgba(255,69,58,0.14);
-    --amber: #ff9f0a;
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --radius-sm: 10px;
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  * { box-sizing: border-box; }
-  html, body { margin:0; padding:0; }
-  html{ scrollbar-gutter: stable; }
-
-  body{
-    background: var(--bg);
-    background-image:
-      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(10,132,255,0.09), transparent 60%),
-      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(120,90,255,0.06), transparent 55%);
-    background-attachment: fixed;
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    min-height: 100dvh;
-    letter-spacing: -0.01em;
-    overscroll-behavior-y: contain;
-    -webkit-text-size-adjust: 100%;
-  }
-
-  ::selection{ background: var(--accent-soft); color: var(--text); }
-
-  button, input, select, textarea { font-family: inherit; }
-  button, .card, .icon-btn, .segmented button, .ghost-btn, .btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #2a2a2f; border-radius: 10px; border: 2px solid var(--bg); }
-
-  .app {
-    max-width: 1376px; margin: 0 auto;
-    padding: calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
-  }
-
-  /* ---------- Header (sticky, liquid glass, full-bleed) ---------- */
-  .sticky-header{
-    position: sticky; top: 0; z-index: 90; width: 100%;
-    background: #0c0c0e;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    will-change: transform, background-color, backdrop-filter;
-    isolation: isolate;
-    transition: background-color .3s ease, box-shadow .3s ease;
-  }
-  .sticky-header.scrolled{
-    background: rgba(20,20,24,0.82);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-  }
-  .header-row{
-    margin: 0 auto;
-    display:flex; align-items:center; gap: 12px; flex-wrap: wrap;
-    padding: calc(11px + 10px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) 11px calc(24px + env(safe-area-inset-left));
-  }
-  .mobile-line-break{ display:none; }
-  .brand-row{ display:flex; align-items:center; gap: 8px; flex-shrink: 0; position:relative; }
-  .app-logo{
-    width: 27px; height: 27px; border-radius: 8px; flex-shrink: 0;
-    background: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 55%, #bf5af2 100%);
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size: 13px; font-weight: 700; letter-spacing: -0.02em;
-    box-shadow: 0 3px 9px rgba(10,132,255,0.28);
-    transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s cubic-bezier(.2,.8,.2,1), filter .3s cubic-bezier(.2,.8,.2,1);
-    cursor: default;
-  }
-  .app-logo svg{
-    width: 14px; height: 14px; stroke:#fff; fill:none; stroke-width:1.8;
-    transition: filter .3s cubic-bezier(.2,.8,.2,1);
-  }
-  .app-logo:hover{
-    transform: scale(1.07);
-    filter: brightness(1.12) saturate(1.2);
-    box-shadow:
-      0 5px 14px rgba(10,132,255,0.45),
-      0 0 16px rgba(94,92,230,0.55),
-      0 0 32px rgba(191,90,242,0.35);
-  }
-  .app-logo:hover svg{ filter: drop-shadow(0 0 4px rgba(255,255,255,0.9)); }
-  @media (prefers-reduced-motion: reduce){
-    .app-logo{ transition: box-shadow .3s ease, filter .3s ease; }
-    .app-logo:hover{ transform: none; }
-  }
-  .setup-name{
-    font-size: 17px; font-weight: 650; letter-spacing: -0.02em;
-    display:flex; align-items:center; gap:8px;
-    padding: 1px 4px; margin-left: -4px; white-space:nowrap;
-  }
-  .item-count-badge{
-    font-size: 11px; font-weight:600; color: var(--text-tertiary);
-    background: var(--surface); border:1px solid var(--border-soft);
-    border-radius: 999px; padding: 2px 9px; white-space:nowrap; flex-shrink:0;
-  }
-
-  .topbar-actions{ display:flex; gap:7px; align-items:center; flex-shrink:0; margin-left:auto; position:relative; }
-  .icon-btn{
-    width: 30px; height:30px; border-radius: 9px; border:1px solid var(--border);
-    background: var(--surface); color: var(--text-secondary);
-    display:flex; align-items:center; justify-content:center; cursor:pointer;
-    transition: all .18s var(--ease);
-  }
-  .icon-btn:hover{ background: var(--surface-hover); color: var(--text); transform: translateY(-1px); }
-  .icon-btn.active{ color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-  .icon-btn svg{ width:14px; height:14px; }
-
-  /* ---------- Bilan (condensed stats) ---------- */
-  .bilan{
-    position:absolute; top: calc(100% + 10px); right:0; z-index:60;
-    display:flex; flex-direction:column; width:max-content; max-width: min(760px, 94vw);
-    background: rgba(30,30,34,0.55);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 18px;
-    padding: 6px 4px; box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.09);
-  }
-  .bilan-stats{ display:flex; align-items:stretch; flex-wrap:wrap; }
-  .bilan-item{
-    flex: 1 1 110px; min-width: 100px; padding: 10px 18px;
-    border-left: 1px solid rgba(255,255,255,0.1);
-    display:flex; flex-direction:column; justify-content:center; gap:3px;
-  }
-  .bilan-item:first-child{ border-left:none; }
-  .bilan-label{
-    font-size: 10.5px; color: var(--text-tertiary); text-transform:uppercase;
-    letter-spacing:.05em; font-weight:600;
-  }
-  .bilan-value{
-    font-size: 17px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
-  }
-  .bilan-value.accent{ color: var(--accent); }
-  .bilan-value.green{ color: var(--green); }
-  .bilan-value.amber{ color: var(--amber); }
-  .export-menu-wrap{ position:relative; }
-  .mobile-only-flex{ display:none; }
-  .export-menu{
-    position:absolute; top: calc(100% + 8px); right:0; z-index:70; display:none;
-    background: rgba(30,30,34,0.55);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 18px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.09);
-    padding:6px; min-width:190px;
-    flex-direction:column; gap:2px;
-  }
-  .export-menu.show{ display:flex; }
-  .export-menu-item{
-    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
-    background:transparent; border:none; border-radius:12px; padding:9px 10px;
-    font-size:13.5px; font-weight:600; color:var(--text-secondary); cursor:pointer;
-    transition: all .15s var(--ease);
-  }
-  .export-menu-item:hover{ background: rgba(255,255,255,0.08); color:var(--text); }
-  .export-menu-item svg{ width:15px; height:15px; flex-shrink:0; color:var(--text-tertiary); }
-  .export-menu-item:disabled{ opacity:.5; cursor:wait; }
-
-  /* ---------- Export card (rendered off-screen, captured for image/PDF) ---------- */
-  .export-card{
-    background: var(--bg-elevated); border:1px solid var(--border); border-radius: 20px;
-    padding: 30px; font-family: inherit; color: var(--text);
-  }
-  .export-card-header{ display:flex; align-items:center; gap:14px; margin-bottom:24px; }
-  .export-card-logo{
-    width:46px; height:46px; border-radius:14px; flex-shrink:0;
-    background: linear-gradient(135deg, #0a84ff 0%, #5e5ce6 55%, #bf5af2 100%);
-    display:flex; align-items:center; justify-content:center;
-    color:#fff; font-size:20px; font-weight:700; letter-spacing:-0.02em;
-  }
-  .export-card-logo svg{ width:24px; height:24px; stroke:#fff; fill:none; stroke-width:1.8; }
-  .export-card-title{ font-size:21px; font-weight:700; letter-spacing:-0.02em; }
-  .export-card-date{ font-size:12.5px; color: var(--text-tertiary); margin-top:3px; }
-  .export-card-stats{
-    display:grid; grid-template-columns: repeat(5, 1fr);
-    border:1px solid var(--border-soft); border-radius:14px; overflow:hidden; margin-bottom:26px;
-  }
-  .export-card-stats .bilan-item{
-    border-left:1px solid var(--border-soft); background: var(--surface); padding:14px 8px;
-    min-width:0;
-  }
-  .export-card-stats .bilan-item:first-child{ border-left:none; }
-  .export-card-stats .bilan-label{ font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .export-card-stats .bilan-value{ font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .export-card-breakdown-title{
-    font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-    color: var(--text-tertiary); margin-bottom:10px;
-  }
-  .export-card-row{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:10px 2px; border-bottom:1px solid var(--border-soft); font-size:13.5px;
-  }
-  .export-card-row:last-child{ border-bottom:none; }
-  .export-card-row .cat-name{ display:flex; align-items:center; gap:9px; font-weight:600; min-width:0; }
-  .export-card-row .cat-mono{
-    font-size:9px; font-weight:700; letter-spacing:.02em; padding:3px 6px; border-radius:6px; flex-shrink:0;
-  }
-  .export-card-row .cat-value{ font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap; }
-  .export-card-footer{ margin-top:22px; text-align:center; font-size:11px; color: var(--text-tertiary); }
-  /* ---------- Controls row ---------- */
-  .search-wrap{
-    flex: 1; min-width: 200px; position: relative;
-  }
-  .search-wrap svg{
-    position:absolute; left:13px; top:50%; transform:translateY(-50%);
-    width:15px; height:15px; color: var(--text-tertiary); pointer-events:none;
-  }
-  .search-input{
-    width:100%; background: var(--surface); border:1px solid var(--border-soft);
-    border-radius: 11px; padding: 10px 14px 10px 36px; color: var(--text);
-    font-size: 14px; transition: all .18s var(--ease);
-  }
-  .search-input:focus{ outline:none; border-color: var(--accent); background: var(--bg-elevated); }
-  .search-input::placeholder{ color: var(--text-tertiary); }
-  .lbl-short{ display:none; }
-
-  .segmented{
-    display:flex; background: var(--surface); border:1px solid var(--border-soft);
-    border-radius: 11px; padding: 3px; gap: 2px;
-  }
-  .segmented button{
-    border:none; background:transparent; color: var(--text-secondary);
-    padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
-    cursor:pointer; transition: all .18s var(--ease); white-space:nowrap;
-  }
-  .segmented button.active{ background: var(--bg-elevated); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
-  .segmented button:hover:not(.active){ color: var(--text); }
-
-  select.sort-select{
-    background: var(--surface); border:1px solid var(--border-soft); color: var(--text);
-    border-radius: 11px; padding: 9px 12px; font-size: 13px; cursor:pointer;
-  }
-  select.sort-select:focus{ outline: none; border-color: var(--accent); }
-
-  /* ---------- Liquid-glass dropdown (sort menu, etc.) ---------- */
-  .dropdown-wrap{ position:relative; }
-  .dropdown-trigger{
-    display:flex; align-items:center; gap:9px;
-    background: rgba(255,255,255,0.05);
-    backdrop-filter: blur(18px) saturate(160%);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgba(255,255,255,0.13);
-    border-radius: 999px; padding: 9px 15px 9px 17px;
-    font-size:13px; font-weight:500; color: var(--text); cursor:pointer;
-    transition: all .2s cubic-bezier(.2,.8,.2,1); white-space:nowrap;
-  }
-  .dropdown-trigger:hover{ background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.22); }
-  .dropdown-trigger.active{ background: rgba(10,132,255,0.16); border-color: rgba(10,132,255,0.45); color: var(--accent); }
-  .dropdown-trigger svg{ width:12px; height:12px; flex-shrink:0; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
-  .dropdown-trigger.active svg{ transform: rotate(180deg); }
-  .dropdown-panel{
-    position:absolute; top: calc(100% + 8px); left:0; z-index:70; width: max-content; max-width: 260px;
-    background: rgba(30,30,34,0.55);
-    backdrop-filter: blur(26px) saturate(180%);
-    -webkit-backdrop-filter: blur(26px) saturate(180%);
-    border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.09);
-    padding: 5px; display:none; flex-direction:column; gap:1px;
-  }
-  .dropdown-panel.show{ display:flex; }
-  .dropdown-option{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:transparent; border:none; border-radius:11px; padding:8px 10px;
-    font-size:13px; font-weight:500; color: var(--text-secondary); cursor:pointer; text-align:left;
-    white-space:nowrap;
-    transition: all .15s var(--ease);
-  }
-  .dropdown-option:hover{ background: rgba(255,255,255,0.08); color: var(--text); }
-  .dropdown-option.active{ background: rgba(10,132,255,0.2); color: #5ca8ff; font-weight:600; }
-
-  /* ---------- Category section ---------- */
-  .section-title{
-    font-size: 13px; font-weight: 600; color: var(--text-tertiary);
-    margin: 26px 0 12px; padding-left: 2px;
-  }
-
-  .pc-section-header{
-    display:flex; align-items:center; justify-content:space-between; width:100%;
-    background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-md);
-    padding: 12px 16px; margin: 0 0 26px; cursor:pointer;
-    color: var(--text); font-size: 14px; font-weight: 650; letter-spacing:-0.01em;
-    transition: all .15s var(--ease);
-  }
-  .pc-section-header.open{ margin-bottom: 10px; }
-  .pc-section-header:hover{ border-color:#333338; }
-  .pc-section-header span{ display:flex; align-items:center; gap:9px; }
-  .pc-section-header svg:first-child{ width:17px; height:17px; color: var(--accent); flex-shrink:0; }
-  .pc-count{
-    font-size: 11.5px; font-weight: 600; color: var(--text-tertiary);
-    background: var(--border-soft); padding: 1px 8px; border-radius: 20px;
-  }
-  .pc-chevron{ width:16px; height:16px; flex-shrink:0; transition: transform .2s var(--ease); }
-  .pc-section-header.open .pc-chevron{ transform: rotate(180deg); }
-  .pc-section-body{ margin-bottom: 4px; }
-  .pc-section-body .section-title:first-child{ margin-top: 0; }
-
-  .settings-cat-list{ display:flex; flex-direction:column; max-height: 50vh; overflow-y:auto; }
-
-  .storage-section{ margin-top:18px; padding-top:16px; border-top:1px solid var(--border-soft); }
-  .storage-section + .storage-section{ margin-top:0; }
-  .settings-toggle-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
-  .settings-toggle-label{ font-size:13px; font-weight:600; }
-  .settings-toggle-sub{ font-size:11.5px; color: var(--text-tertiary); margin-top:2px; line-height:1.35; }
-  .switch{
-    width:42px; height:25px; border-radius:999px; padding:0; flex-shrink:0;
-    background: var(--surface); border:1px solid var(--border-soft); position:relative; cursor:pointer;
-    transition: background .2s var(--ease), border-color .2s var(--ease);
-  }
-  .switch .switch-knob{
-    position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%;
-    background:#fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35);
-    transition: transform .2s var(--ease);
-  }
-  .switch.active{ background: var(--accent); border-color: var(--accent); }
-  .switch.active .switch-knob{ transform: translateX(17px); }
-  .storage-section-title{ font-size:12.5px; font-weight:700; color: var(--text-secondary); margin-bottom:9px; }
-  .storage-bar-track{
-    width:100%; height:7px; border-radius:999px; background: var(--surface);
-    border:1px solid var(--border-soft); overflow:hidden;
-  }
-  .storage-bar-fill{
-    height:100%; width:0%; border-radius:999px;
-    background: linear-gradient(90deg, #0a84ff, #5e5ce6);
-    transition: width .3s var(--ease), background .3s var(--ease);
-  }
-  .storage-bar-fill.warn{ background: linear-gradient(90deg, #ff9f0a, #ff375f); }
-  .storage-bar-fill.crit{ background: linear-gradient(90deg, #ff375f, #ff2d55); }
-  .storage-info-row{
-    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px;
-  }
-  .storage-info-row span{ font-size:12px; color: var(--text-tertiary); }
-  #optimizeImagesBtn:disabled{ opacity:.5; cursor:wait; }
-  .settings-cat-row{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding: 10px 2px; border-bottom: 1px solid var(--border-soft);
-  }
-  .settings-cat-row:last-child{ border-bottom:none; }
-  .settings-cat-info{ display:flex; align-items:center; gap:10px; min-width:0; }
-  .settings-cat-mono{
-    font-size: 9.5px; font-weight:700; letter-spacing:.02em; border-radius:7px;
-    padding: 4px 6px; flex-shrink:0; min-width: 32px; text-align:center;
-  }
-  .settings-cat-label{ font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .settings-cat-count{ font-size:11.5px; color: var(--text-tertiary); flex-shrink:0; }
-  .settings-cat-actions{ display:flex; align-items:center; gap:2px; flex-shrink:0; }
-  .settings-cat-rename{
-    width:32px; height:32px; border-radius:9px; border:none; background:transparent;
-    color: var(--text-tertiary); display:flex; align-items:center; justify-content:center;
-    cursor:pointer; flex-shrink:0; transition: all .15s var(--ease);
-  }
-  .settings-cat-rename:hover{ background: var(--accent-soft); color: var(--accent); }
-  .settings-cat-rename svg{ width:14px; height:14px; }
-  .settings-cat-delete{
-    width:32px; height:32px; border-radius:9px; border:none; background:transparent;
-    color: var(--text-tertiary); display:flex; align-items:center; justify-content:center;
-    cursor:pointer; flex-shrink:0; transition: all .15s var(--ease);
-  }
-  .settings-cat-delete:hover{ background: var(--red-soft); color: var(--red); }
-  .settings-cat-delete svg{ width:15px; height:15px; }
-  .settings-cat-delete:disabled{ opacity:.35; cursor:not-allowed; }
-  .settings-cat-delete:disabled:hover{ background:transparent; color: var(--text-tertiary); }
-
-  .grid{
-    display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-    margin-bottom: 26px;
-  }
-
-  .card{
-    background: var(--surface); border: 1px solid var(--border-soft);
-    border-radius: var(--radius-md); padding: 11px;
-    cursor:pointer; position:relative; overflow:hidden;
-    display:flex; flex-direction:column;
-    transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
-    animation: cardIn .35s var(--ease) backwards;
-  }
-  @keyframes cardIn{ from{ opacity:0; transform: translateY(8px) scale(.98);} to{opacity:1; transform:none;} }
-  .card:hover{ transform: translateY(-3px); border-color: #35353b; background: var(--surface-hover); }
-  .card:active{ transform: translateY(-1px) scale(0.99); }
-
-  .card-thumb-banner{
-    width: calc(100% + 22px); margin: -11px -11px 7px -11px;
-    height: 172px; background-size: cover; background-position: center;
-    background-color: #1c1c21; border-radius: var(--radius-md) var(--radius-md) 0 0;
-    position: relative;
-  }
-  .card-thumb-banner .status-dot{
-    position: absolute; top: 10px; right: 10px; margin-top:0;
-    box-shadow: 0 0 0 3px rgba(0,0,0,0.45);
-  }
-
-  .card-top{ display:flex; align-items:flex-start; justify-content:space-between; margin-bottom: 10px; }
-  .monogram{
-    width: 32px; height:32px; border-radius: 9px; display:flex; align-items:center; justify-content:center;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.01em; flex-shrink:0;
-  }
-  .status-dot{ width:8px; height:8px; border-radius:50%; margin-top: 4px; flex-shrink:0; }
-  .status-dot.owned{ background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
-  .status-dot.wish{ background: var(--amber); box-shadow: 0 0 0 3px rgba(255,159,10,0.14); }
-
-  .card-cat{
-    font-size: 10.5px; color: var(--text-tertiary); font-weight: 600; margin-bottom: 3px;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .card-name{ font-size: 12.5px; font-weight: 600; line-height: 1.2; margin-bottom: 0;
-    display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
-  .card-brand{ font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; }
-
-  .card-bottom{ display:flex; align-items:flex-end; justify-content:space-between; margin-top: auto; padding-top: 4px; }
-  .card-price{ font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-  .card-delta{ font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .card-delta.up{ color: var(--red); }
-  .card-delta.down{ color: var(--green); }
-  .card-savings{
-    font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums;
-    padding: 1px 6px; border-radius: 5px; display:inline-block; align-self:flex-start;
-  }
-  .card-savings.pos{ color: var(--green); background: var(--green-soft); }
-  .card-savings.neg{ color: var(--red); background: var(--red-soft); }
-
-  .drag-handle{
-    position: absolute; top: 10px; left: 10px; width: 26px; height: 26px; border-radius: 8px;
-    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); border: none; color: #fff;
-    display:none; align-items:center; justify-content:center; cursor: grab; z-index: 4;
-    touch-action: none; transition: background .18s var(--ease);
-  }
-  .drag-handle:hover{ background: rgba(0,0,0,0.72); }
-  .drag-handle:active{ cursor: grabbing; }
-  .drag-handle svg{ width: 13px; height: 13px; }
-  #content.manual-order .drag-handle{ display:flex; }
-  .card.dragging-card{ box-shadow: 0 22px 44px rgba(0,0,0,0.5); cursor: grabbing; }
-  .drag-placeholder{
-    border: 2px dashed var(--accent) !important; background: var(--accent-soft) !important;
-    box-shadow:none !important;
-  }
-  .drag-placeholder *{ visibility: hidden; }
-
-  .settings-drag-handle{
-    width: 22px; height: 22px; display:flex; align-items:center; justify-content:center;
-    color: var(--text-tertiary); cursor: grab; flex-shrink: 0; touch-action: none;
-  }
-  .settings-drag-handle:active{ cursor: grabbing; }
-  .settings-drag-handle svg{ width: 14px; height: 14px; }
-  .settings-cat-row.dragging-row{ box-shadow: 0 14px 30px rgba(0,0,0,0.4); background: var(--surface); border-radius: 10px; }
-  .settings-cat-row.drag-placeholder{ background: var(--accent-soft) !important; border: 2px dashed var(--accent) !important; border-radius:10px; }
-
-  .group-card{ position: relative; }
-  .group-card-edit{
-    position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 8px;
-    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); border: none; color: #fff;
-    display:flex; align-items:center; justify-content:center; cursor:pointer; z-index: 3;
-    transition: background .18s var(--ease);
-  }
-  .group-card-edit:hover{ background: rgba(0,0,0,0.72); }
-  .group-card-edit svg{ width: 12px; height: 12px; }
-  .group-card-chevron{ display:inline-flex; vertical-align: middle; margin-left: 3px; color: var(--text-tertiary); }
-  .group-card-chevron svg{ width: 10px; height: 10px; transition: transform .25s var(--ease-spring); }
-  .group-card.expanded .group-card-chevron svg{ transform: rotate(90deg); }
-  .card-group-tag{
-    font-size:9.5px; font-weight:600; color: var(--accent); background: var(--accent-soft);
-    padding: 1px 6px; border-radius: 5px; display:inline-block; margin-bottom: 4px;
-  }
-  .card-tags{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom: 3px; }
-  .card-tags .card-group-tag{ margin-bottom:0; }
-  .card-qty-tag{
-    font-size:9.5px; font-weight:600; color: var(--text-secondary); background: var(--border-soft);
-    padding: 1px 6px; border-radius: 5px; display:inline-block;
-  }
-  .card-unit-price{ font-size: 10.5px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
-  .card-extra{ display:flex; flex-direction:column; gap:2px; margin-bottom: 4px; }
-
-  .empty-slot{
-    border: 1.5px dashed var(--border); border-radius: var(--radius-md);
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap: 8px; padding: 24px 16px; cursor:pointer; min-height: 140px;
-    color: var(--text-tertiary); transition: all .2s var(--ease); background: transparent;
-  }
-  .empty-slot:hover{ border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .empty-slot svg{ width: 20px; height:20px; }
-  .empty-slot span{ font-size: 12.5px; font-weight: 500; }
-
-  .add-custom-card{
-    border: 1.5px dashed var(--border-soft); border-radius: var(--radius-md);
-    display:flex; align-items:center; justify-content:center; gap:8px;
-    min-height: 44px; cursor:pointer; color: var(--text-tertiary);
-    transition: all .2s var(--ease); margin-top: 6px; font-size: 13px; font-weight: 500;
-  }
-  .add-custom-card svg{ width: 14px; height: 14px; flex-shrink: 0; }
-  .add-custom-card:hover{ color: var(--accent); border-color: var(--accent); }
-
-  .new-group-btn{
-    display:none; align-items:center; gap:6px; flex-shrink:0;
-    background: var(--surface); border:1px solid var(--border-soft); color: var(--text-secondary);
-    border-radius: 9px; padding: 0 12px; height: 30px; font-size:12.5px; font-weight:500; cursor:pointer;
-    transition: all .18s var(--ease); white-space:nowrap;
-  }
-  .new-group-btn svg{ width:13px; height:13px; flex-shrink:0; }
-  .new-group-btn:hover{ color: var(--text); border-color:#333338; background: var(--surface-hover); }
-  .new-group-btn.show{ display:flex; }
-
-  .empty-global{
-    text-align:center; padding: 90px 20px; color: var(--text-secondary);
-  }
-  .empty-global svg{ width: 44px; height:44px; color: var(--text-tertiary); margin-bottom: 16px; }
-  .empty-global h3{ font-size:17px; font-weight:600; color:var(--text); margin: 0 0 6px; }
-  .empty-global p{ font-size:14px; margin:0; }
-
-  /* ---------- Modal ---------- */
-  .overlay{
-    position: fixed; inset:0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    display:flex; align-items:center; justify-content:center; z-index: 100;
-    opacity:0; pointer-events:none; transition: opacity .25s var(--ease);
-    padding: 20px;
-  }
-  .overlay.show{ opacity:1; pointer-events:auto; }
-
-  .modal{
-    background: var(--bg-elevated); border:1px solid var(--border);
-    border-radius: 22px; width: 100%; max-width: 460px; max-height: 88vh;
-    overflow-y:auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 26px; transform: scale(.94) translateY(10px); opacity:0;
-    transition: transform .32s var(--ease-spring), opacity .25s var(--ease);
-    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
-  }
-  .overlay.show .modal{ transform: scale(1) translateY(0); opacity:1; }
-
-  .modal-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 20px; }
-  .modal-title{ font-size: 19px; font-weight: 650; letter-spacing: -0.01em; }
-  .close-btn{
-    width:30px; height:30px; border-radius:50%; background: var(--surface); border:none;
-    color: var(--text-secondary); display:flex; align-items:center; justify-content:center;
-    cursor:pointer; transition: all .18s var(--ease); flex-shrink:0;
-  }
-  .close-btn:hover{ background: var(--surface-hover); color: var(--text); }
-  .close-btn svg{ width:14px; height:14px; }
-
-  .field{ margin-bottom: 16px; break-inside: avoid; }
-  .field label{ display:block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 7px; }
-  .field input, .field select, .field textarea{
-    width:100%; background: var(--surface); border:1px solid var(--border-soft);
-    border-radius: 11px; padding: 11px 13px; color: var(--text); font-size: 14.5px;
-    transition: all .18s var(--ease);
-  }
-  .field input:focus, .field select:focus, .field textarea:focus{
-    outline:none; border-color: var(--accent); background: var(--bg);
-  }
-  .field textarea{ resize: vertical; min-height: 60px; font-family: inherit; }
-  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
-  .field-group{ break-inside: avoid; }
-
-  .toggle-row{
-    display:flex; background: var(--surface); border:1px solid var(--border-soft);
-    border-radius: 11px; padding: 3px; gap:2px;
-  }
-  .toggle-row button{
-    flex:1; border:none; background:transparent; color: var(--text-secondary);
-    padding: 9px; border-radius: 8px; font-size:13.5px; font-weight:500; cursor:pointer;
-    transition: all .18s var(--ease); display:flex; align-items:center; justify-content:center; gap:6px;
-  }
-  .toggle-row button.active.owned{ background: var(--green-soft); color: var(--green); }
-  .toggle-row button.active.wish{ background: rgba(255,159,10,0.14); color: var(--amber); }
-  .toggle-row button svg{ width:13px; height:13px; }
-
-  .link-row{
-    display:flex; gap: 8px; align-items:center;
-  }
-  .link-row input{ flex:1; }
-  .ghost-btn{
-    background: var(--surface); border:1px solid var(--border-soft); color: var(--text-secondary);
-    border-radius: 11px; padding: 11px 14px; font-size: 13.5px; font-weight: 500; cursor:pointer;
-    display:flex; align-items:center; gap:6px; white-space:nowrap; transition: all .18s var(--ease);
-  }
-  .ghost-btn:hover{ background: var(--surface-hover); color: var(--text); }
-  .ghost-btn svg{ width:14px; height:14px; }
-
-  .history-box{
-    background: var(--surface); border:1px solid var(--border-soft); border-radius: 12px;
-    padding: 12px 14px; margin-top: 4px; max-height: 130px; overflow-y:auto;
-  }
-  .history-empty{ font-size: 12.5px; color: var(--text-tertiary); text-align:center; padding: 6px 0; }
-  .history-item{
-    display:flex; justify-content:space-between; align-items:center; font-size: 13px;
-    padding: 6px 0; border-bottom: 1px solid var(--border-soft);
-  }
-  .history-item:last-child{ border-bottom:none; }
-  .history-price{ font-weight: 600; font-variant-numeric: tabular-nums; }
-  .history-date{ color: var(--text-tertiary); font-size: 12px; }
-
-  .modal-actions{ display:flex; gap: 10px; margin-top: 22px; }
-  .btn{
-    flex:1; border:none; border-radius: 12px; padding: 12px; font-size: 14.5px; font-weight: 600;
-    cursor:pointer; transition: all .18s var(--ease);
-  }
-  .btn-primary{ background: var(--accent); color: #fff; }
-  .btn-primary:hover{ background: #0977e8; transform: translateY(-1px); }
-  .btn-primary:active{ transform: translateY(0); }
-  .btn-danger{ background: var(--red-soft); color: var(--red); flex: 0 0 auto; padding: 12px 16px; }
-  .btn-danger:hover{ background: rgba(255,69,58,0.22); }
-
-  .cat-picker{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .cat-chip{
-    background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px;
-    padding: 9px 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary);
-    cursor:pointer; text-align:center; transition: all .16s var(--ease);
-  }
-  .cat-chip.active{ background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .cat-chip:hover:not(.active){ border-color: #3a3a40; color: var(--text); }
-
-  /* Wide viewports: give the modal more width and lay fields out in two
-     columns so the whole form fits without needing to scroll as much. */
-  @media (min-width: 760px){
-    .modal{ max-width: 760px; }
-    .modal-body-grid{ columns: 2; column-gap: 28px; }
-    .modal-body-grid > .field,
-    .modal-body-grid > .field-row,
-    .modal-body-grid > .field-group{ break-inside: avoid-column; }
-  }
-  @media (min-width: 1040px){
-    .modal{ max-width: 900px; }
-  }
-
-  /* Fenêtre Réglages : sur grand écran, tout est visible sans défiler
-     (2 colonnes dès 900px, 3 colonnes dès 1040px). */
-  .modal-settings{ max-width: 420px; }
-  .settings-layout{ display:block; }
-  @media (min-width: 900px){
-    .modal-settings{ max-width: 980px; max-height: 94vh; }
-    .settings-layout{
-      display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);
-      grid-template-rows: auto auto auto 1fr;
-      column-gap: 28px; row-gap: 16px; align-items:start;
-    }
-    .settings-layout .settings-cats{ grid-column:1; grid-row:1 / span 4; }
-    .settings-layout .settings-cat-list{ max-height: calc(94vh - 200px); }
-    .settings-layout .storage-section{
-      grid-column:2; margin-top:0; padding:16px;
-      border:1px solid var(--border-soft); border-radius:16px; background: var(--surface);
-    }
-    .settings-layout .settings-sec-display{ grid-row:1; }
-    .settings-layout .settings-sec-cloud{ grid-row:2; }
-    .settings-layout .settings-sec-storage{ grid-row:3; }
-  }
-  @media (min-width: 1040px){
-    .modal-settings{ max-width: 1240px; }
-    .settings-layout{
-      grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);
-      grid-template-rows: auto auto 1fr;
-    }
-    .settings-layout .settings-cats{ grid-row:1 / span 3; }
-    .settings-layout .settings-sec-display{ grid-column:2; grid-row:1; }
-    .settings-layout .settings-sec-storage{ grid-column:2; grid-row:2; }
-    .settings-layout .settings-sec-cloud{ grid-column:3; grid-row:1 / span 3; }
-  }
-  @media (min-width: 1040px) and (max-width: 1279px){
-    .settings-layout .settings-cat-count{ display:none; }
-  }
-
-  /* toast */
-  .toast{
-    position: fixed; bottom: calc(28px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(20px);
-    background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
-    padding: 12px 20px; border-radius: 14px; font-size: 13.5px; font-weight: 500;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4); opacity:0; pointer-events:none;
-    transition: all .3s var(--ease-spring); z-index: 200; display:flex; align-items:center; gap:8px;
-  }
-  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
-  .toast svg{ width:15px; height:15px; color: var(--green); flex-shrink:0; }
-
-  input[type="file"]{ display:none; }
-
-  /* ---------- Palier intermédiaire (tablette / petit écran de bureau, ex. 900–1400px) ----------
-     Le header reste sur une seule ligne, mais avec des libellés abrégés pour ne pas
-     déborder ni replier maladroitement sur deux lignes mal alignées. Le grand écran
-     ("web", >1400px) et le mobile (≤640px) ne sont pas concernés par ce bloc. */
-  @media (min-width: 641px) and (max-width: 1400px){
-    .lbl-full{ display:none; }
-    .lbl-short{ display:inline; }
-    .header-row{ gap: 8px; }
-    .search-wrap{ min-width: 140px; }
-    .segmented#filterSeg button{ padding: 7px 10px; }
-    .dropdown-trigger{ padding: 8px 10px 8px 12px; }
-    #viewSeg button{ padding: 7px 10px; }
-    #newGroupTopBtn .lbl-full{ display:none; }
-    #newGroupTopBtn{ padding: 0 10px; }
-  }
-
-  @media (max-width: 640px){
-    .app{
-      padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    }
-    .header-row{
-      padding: calc(10px + 10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left));
-      flex-wrap: wrap;
-      row-gap: 8px;
-      gap: 5px;
-    }
-    .bilan-item{ flex: 1 1 45%; padding: 8px 14px; }
-    .bilan-item:nth-child(odd){ border-left:none; }
-    .setup-name{ display:none; }
-    .grid{ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-    .card{ padding: 12px; }
-    .card-thumb-banner{ height: 118px; }
-    .field-row{ grid-template-columns: 1fr; }
-    .cat-picker{ grid-template-columns: repeat(2, 1fr); }
-    .modal{ padding: 20px; border-radius: 18px; }
-
-    /* Header compact sur mobile (ex. iPhone Air, ~420px) : tout tient sur une seule ligne
-       maintenant que les actions secondaires sont regroupées dans le menu "⋮". Le
-       flex-wrap reste actif comme filet de sécurité si un écran est vraiment trop étroit. */
-    .lbl-full{ display:none; }
-    .lbl-short{ display:inline; }
-
-    .brand-row{ order:0; gap:0; }
-    .topbar-actions{ order:7; gap:4px; flex-shrink:0; margin-left:auto; }
-    .icon-btn{ width:28px; height:28px; }
-    .icon-btn svg{ width:13px; height:13px; }
-    .mobile-collapsible{ display:none; }
-    .mobile-only-flex{ display:flex; }
-
-    .search-wrap{
-      flex: 0 0 auto; min-width:0; width:28px; height:28px; order:1;
-    }
-    .search-wrap svg{ left:50%; top:50%; transform:translate(-50%,-50%); cursor:pointer; }
-    .search-input{ display:none; }
-    .search-wrap.expanded{
-      position:absolute; top: calc(100% + 8px); left:10px; right:10px; width:auto; height:auto;
-      background: rgba(30,30,34,0.9);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding:7px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5); z-index: 95;
-    }
-    .search-wrap.expanded svg{ left:20px; top:50%; transform:translateY(-50%); cursor:default; }
-    .search-wrap.expanded .search-input{ display:block; }
-
-    .segmented#filterSeg{ order:2; padding:2px; gap:1px; flex-shrink:0; }
-    .segmented#filterSeg button{ padding: 6px 7px; }
-    .dropdown-wrap#sortDropdownWrap{ order:3; flex-shrink:0; }
-    .dropdown-trigger{ padding: 6px 8px 6px 10px; gap:5px; }
-    #viewSeg{ order:4; flex-shrink:0; padding:2px; gap:1px; }
-    #viewSeg button{ padding:6px 7px; }
-    #newGroupTopBtn{ order:5; flex-shrink:0; padding:0 7px; }
-
-    /* prevent iOS auto-zoom on focus */
-    .search-input, .field input, .field select, .field textarea, .sort-select{ font-size: 16px; }
-
-    /* modals feel like native bottom sheets on phones */
-    .overlay{ align-items: flex-end; padding: 0; }
-    .modal{
-      max-width: 100%; width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0;
-      padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
-      transform: translateY(100%); opacity: 1;
-    }
-    .overlay.show .modal{ transform: translateY(0); }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-  }
-</style>
+<link rel="manifest" href="./manifest.webmanifest?v=2.0">
+<link rel="stylesheet" href="./styles.css?v=2.0">
+<script defer src="./storage.js?v=2.0"></script>
+<script defer src="./google.js?v=2.0"></script>
+<script defer src="./cloud.js?v=2.0"></script>
+<script defer src="./reports.js?v=2.0"></script>
+<script defer src="./files.js?v=2.0"></script>
+<script defer src="./app.js?v=2.0"></script>
 </head>
 <body>
+<!-- Illustration vectorielle de l’état initial, indépendante du réseau. -->
+<svg class="artwork" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="frame" x2="0.8" y2="1">
+      <stop stop-color="#647597"/><stop offset=".44" stop-color="#363e59"/><stop offset="1" stop-color="#191d2d"/>
+    </linearGradient>
+    <linearGradient id="wallpaper" x2=".95" y2=".6">
+      <stop stop-color="#0e1e55"/><stop offset=".55" stop-color="#2960bd"/><stop offset="1" stop-color="#70baff"/>
+    </linearGradient>
+    <linearGradient id="wave" x2=".76" y2="1">
+      <stop stop-color="#b6ebff"/><stop offset=".52" stop-color="#508dff"/><stop offset="1" stop-color="#252ad1"/>
+    </linearGradient>
+    <linearGradient id="wave2" x2="1" y2=".3">
+      <stop stop-color="#668eff"/><stop offset=".62" stop-color="#6552da"/><stop offset="1" stop-color="#242065"/>
+    </linearGradient>
+    <linearGradient id="tower-light" x2=".5" y2="1">
+      <stop stop-color="#69ebff"/><stop offset=".54" stop-color="#5a89ff"/><stop offset="1" stop-color="#bd8efe"/>
+    </linearGradient>
+    <g id="cooler">
+      <circle r="18" fill="#1d233d" stroke="#111731" stroke-width="2"/>
+      <circle r="15.5" stroke="url(#tower-light)" stroke-width="2.5" fill="#333d69"/>
+      <path d="M0 0q1-12 11-7Q13 1 0 0q12 1 7 11Q-1 13 0 0q-1 12-11 7Q-13-1 0 0Q-12-1-7-11Q1-13 0 0" fill="#6a83c0"/>
+      <circle r="4" fill="#121832"/>
+    </g>
+    <symbol id="setupIllustration" viewBox="0 0 360 228">
+      <ellipse cx="180" cy="196" rx="162" ry="15" fill="#080d2c" opacity=".14"/>
+      <path d="M13 186h334" stroke="currentColor" stroke-opacity=".23"/>
+      <path d="M118 146h27l4 27H114z" fill="url(#frame)"/>
+      <path d="M114 170h35l13 7a2 2 0 0 1-1 4h-59a2 2 0 0 1-1-4z" fill="url(#frame)" stroke="#7787a7"/>
+      <rect x="28" y="34" width="206" height="120" rx="9" stroke="#7584a6" fill="url(#frame)"/>
+      <rect x="31" y="37" width="200" height="114" rx="7" fill="#0f1524"/>
+      <rect x="35" y="41" width="192" height="104" rx="4" fill="url(#wallpaper)"/>
+      <path d="M35 119C103 119 95 39 166 48C199 52 207 65 227 62v79q0 4-4 4H39q-4 0-4-4Z" fill="url(#wave)"/>
+      <path d="M35 90c32 33 65 39 99 4s56-44 93-31v78q0 4-4 4H39q-4 0-4-4Z" fill="url(#wave2)"/>
+      <path d="M35 96c92 80 114-65 192-28v73q0 4-4 4H39q-4 0-4-4Z" fill="url(#wave)"/>
+      <path d="M84 145c92-18 60-98 143-75v71q0 4-4 4Z" fill="url(#wave2)" opacity=".8"/>
+      <path d="M115 145c61-6 44-82 112-74v70q0 4-4 4Z" fill="#161d75" opacity=".66"/>
+      <path d="M220 148h3" stroke="#bce9ff" stroke-linecap="round"/>
+      <path d="M35 142q0 3 4 3h185" stroke="#90caff" opacity=".28" fill="none"/>
+      <path d="M253 31h52l17 11v140h-52l-17-12Z" stroke="#798ab1" fill="url(#frame)" stroke-linejoin="round"/>
+      <path d="M253 31l17 11v140l-17-12Z" fill="#1a2137"/>
+      <path d="M256 44l9 6v111l-9-6Z" fill="#394766"/>
+      <path d="M261 64v71" stroke="url(#tower-light)" stroke-width="2" stroke-linecap="round"/>
+      <rect x="270" y="42" width="52" height="140" rx="3" fill="#242c44" stroke="#7789b2"/>
+      <rect x="275" y="47" width="42" height="129" rx="4" fill="#151a2e"/>
+      <circle cx="310" cy="52" r="1.5" fill="#83d8ff"/>
+      <use href="#cooler" x="296" y="76"/><use href="#cooler" x="296" y="115"/>
+      <path d="M281 146h30m-30 6h30m-30 6h30" fill="none" stroke="#313a53" stroke-width="2" stroke-linecap="round"/>
+      <path d="M276 182v4h8v-4m23 0v4h8v-4" fill="#374362"/>
+      <path d="M71 184h119l11 15v4H59v-4Z" fill="#1a2338"/>
+      <path d="M71 184h119l11 15H59Z" fill="url(#frame)" stroke="#8596b2" stroke-linejoin="round"/>
+      <path d="M75 187h112m-115 4h118m-121 4h124" stroke="#131d39" stroke-width="2.3" stroke-dasharray="6 2"/>
+      <path d="M110 195h40" stroke="#9bb9ee" stroke-width="2.2"/>
+      <path d="M65 201h127" stroke="url(#tower-light)" stroke-linecap="round"/>
+      <path d="M226 182c-6 0-12 6-12 15q0 5 5 5h14q5 0 5-5c0-9-6-15-12-15Z" fill="url(#frame)" stroke="#8193b2"/>
+      <path d="M226 183v6" stroke="#9ec6fc" stroke-linecap="round" stroke-width="2"/>
+    </symbol>
+  </defs>
+</svg>
 
-<div class="sticky-header" id="stickyHeader">
+<a href="#content" class="skip-link">Aller aux composants</a>
+<header class="sticky-header" id="stickyHeader">
   <div class="header-row">
       <div class="brand-row">
         <div class="app-logo" aria-hidden="true">
@@ -815,60 +97,14 @@
           </svg>
         </div>
         <div class="setup-name" id="setupName" spellcheck="false">MiSetupTracker</div>
-        <span class="item-count-badge" id="setupSub" style="display:none;">0 élément</span>
       </div>
-
-      <div class="search-wrap" id="searchWrap">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="search-input" id="searchInput" placeholder="Rechercher un composant…">
-      </div>
-
-      <div class="segmented" id="filterSeg">
-        <button data-filter="all" class="active"><span class="lbl-full">Tout</span><span class="lbl-short">T</span></button>
-        <button data-filter="owned"><span class="lbl-full">Possédé</span><span class="lbl-short">P</span></button>
-        <button data-filter="wish"><span class="lbl-full">Souhaité</span><span class="lbl-short">S</span></button>
-      </div>
-
-      <div class="dropdown-wrap" id="sortDropdownWrap">
-        <button type="button" class="dropdown-trigger" id="sortDropdownTrigger">
-          <span id="sortDropdownLabel" class="lbl-full">Trier : catégorie</span>
-          <span class="lbl-short">Tri</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <div class="dropdown-panel" id="sortDropdownPanel">
-          <button type="button" class="dropdown-option active" data-value="cat">Trier : catégorie</button>
-          <button type="button" class="dropdown-option" data-value="price-desc">Prix décroissant</button>
-          <button type="button" class="dropdown-option" data-value="price-asc">Prix croissant</button>
-          <button type="button" class="dropdown-option" data-value="name">Nom (A→Z)</button>
-          <button type="button" class="dropdown-option" data-value="recent">Récemment modifié</button>
-        </div>
-        <select class="sort-select" id="sortSelect" tabindex="-1" aria-hidden="true" style="position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;">
-          <option value="cat">Trier : catégorie</option>
-          <option value="price-desc">Prix décroissant</option>
-          <option value="price-asc">Prix croissant</option>
-          <option value="name">Nom (A→Z)</option>
-          <option value="recent">Récemment modifié</option>
-        </select>
-      </div>
-
-      <div class="segmented" id="viewSeg" style="flex-shrink:0;">
-        <button data-view="category"><span class="lbl-full">Par catégorie</span><span class="lbl-short">Cat.</span></button>
-        <button data-view="groups" class="active"><span class="lbl-full">Par groupe</span><span class="lbl-short">Grp.</span></button>
-      </div>
-      <button class="new-group-btn" id="newGroupTopBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span class="lbl-full">Nouveau groupe</span>
-      </button>
-
       <div class="topbar-actions">
-        <button class="icon-btn" id="settingsBtn" title="Gérer les catégories">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-        <button class="icon-btn mobile-collapsible" id="bilanToggle" title="Afficher le bilan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <button class="icon-btn" id="bilanToggle" title="Afficher le bilan" aria-controls="bilanBox" aria-expanded="false" aria-label="Afficher le bilan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-8m8 8V4m8 16V9"/></svg>
+          <span>Bilan</span>
         </button>
         <div class="export-menu-wrap">
-          <button class="icon-btn mobile-collapsible" id="exportReportBtn" title="Exporter le bilan (image / PDF)">
+          <button class="icon-btn mobile-collapsible" id="exportReportBtn" title="Exporter le bilan" aria-label="Exporter le bilan" aria-controls="exportMenu" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           </button>
           <div class="export-menu" id="exportMenu">
@@ -882,127 +118,185 @@
             </button>
           </div>
         </div>
-        <button class="icon-btn mobile-collapsible" id="importBtn" title="Importer">
+        <button class="icon-btn mobile-collapsible" id="importBtn" title="Importer une sauvegarde JSON" aria-label="Importer une sauvegarde JSON">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </button>
-        <button class="icon-btn mobile-collapsible" id="exportBtn" title="Exporter">
+        <button class="icon-btn mobile-collapsible" id="exportBtn" title="Exporter une sauvegarde JSON" aria-label="Exporter une sauvegarde JSON">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
 
         <div class="export-menu-wrap mobile-only-flex" id="mobileMoreWrap">
-          <button class="icon-btn" id="mobileMoreBtn" title="Plus d'actions">
+          <button class="icon-btn" id="mobileMoreBtn" title="Plus d’actions" aria-label="Plus d’actions" aria-controls="mobileMoreMenu" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
           </button>
           <div class="export-menu" id="mobileMoreMenu">
-            <button type="button" class="export-menu-item" data-relay="bilanToggle">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              Afficher le bilan
-            </button>
             <button type="button" class="export-menu-item" data-relay="exportReportBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
               Exporter le bilan
             </button>
             <button type="button" class="export-menu-item" data-relay="importBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Importer
+              Importer une sauvegarde
             </button>
             <button type="button" class="export-menu-item" data-relay="exportBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Exporter (JSON)
+              Exporter une sauvegarde
             </button>
           </div>
         </div>
 
-        <input type="file" id="fileInput" accept="application/json">
+        <button class="icon-btn" id="settingsBtn" title="Réglages (,)" aria-label="Réglages" aria-haspopup="dialog" aria-keyshortcuts=",">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
 
-        <div class="bilan" id="bilanBox" style="display:none;">
-          <div class="bilan-stats">
-            <div class="bilan-item">
-              <div class="bilan-label">Valeur totale</div>
-              <div class="bilan-value" id="statTotal">0 €</div>
-            </div>
-            <div class="bilan-item">
-              <div class="bilan-label">Possédé</div>
-              <div class="bilan-value green" id="statOwned">0 €</div>
-            </div>
-            <div class="bilan-item">
-              <div class="bilan-label">Souhaité</div>
-              <div class="bilan-value amber" id="statWish">0 €</div>
-            </div>
-            <div class="bilan-item">
-              <div class="bilan-label">Éléments</div>
-              <div class="bilan-value accent" id="statCount">0</div>
-            </div>
-            <div class="bilan-item">
-              <div class="bilan-label">Économie réalisée</div>
-              <div class="bilan-value green" id="statSavings">0 €</div>
-            </div>
-          </div>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+        <button class="btn btn-primary" id="addItemBtn" aria-label="Ajouter un composant" title="Ajouter un composant (A)" aria-keyshortcuts="a" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+          <span>Ajouter</span>
+        </button>
+      </div>
+  </div>
+</header>
+
+<main class="app">
+  <div class="heading-row">
+    <h1>Mon setup</h1>
+    <span class="item-count-badge" id="setupSub">0 élément</span>
+    <button class="new-group-btn" id="newGroupTopBtn" aria-label="Nouveau groupe" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 13h6m-3-3v6"/></svg>
+      <span>Nouveau groupe</span>
+    </button>
+  </div>
+    <div class="bilan" id="bilanBox" role="region" aria-label="Bilan du setup" style="display:none;">
+      <div class="bilan-stats">
+        <div class="bilan-item">
+          <div class="bilan-label">Valeur totale</div>
+          <div class="bilan-value" id="statTotal">0 €</div>
+        </div>
+        <div class="bilan-item">
+          <div class="bilan-label">Possédés</div>
+          <div class="bilan-value green" id="statOwned">0 €</div>
+        </div>
+        <div class="bilan-item">
+          <div class="bilan-label">Souhaités</div>
+          <div class="bilan-value amber" id="statWish">0 €</div>
+        </div>
+        <div class="bilan-item">
+          <div class="bilan-label">Éléments</div>
+          <div class="bilan-value accent" id="statCount">0</div>
+        </div>
+        <div class="bilan-item">
+          <div class="bilan-label">Économies</div>
+          <div class="bilan-value green" id="statSavings">0 €</div>
         </div>
       </div>
-      <div class="mobile-line-break"></div>
+    </div>
+  <div class="collection-tools">
+      <div class="segmented" id="viewSeg" role="group" aria-label="Regrouper les composants">
+        <button data-view="category">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+          Catégories
+        </button>
+        <button data-view="groups" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>
+          Groupes
+        </button>
+      </div>
+
+      <div class="search-wrap" id="searchWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+        <input type="search" class="search-input" id="searchInput" aria-label="Rechercher un composant" placeholder="Rechercher" aria-keyshortcuts="/" autocomplete="off" spellcheck="false">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="segmented" id="filterSeg" role="group" aria-label="Filtrer par statut">
+        <button data-filter="all" class="active">Tout</button>
+        <button data-filter="owned">Possédés</button>
+        <button data-filter="wish">Souhaités</button>
+      </div>
+
+      <div class="dropdown-wrap" id="sortDropdownWrap">
+        <button type="button" class="dropdown-trigger" id="sortDropdownTrigger" aria-controls="sortDropdownPanel" aria-expanded="false" title="Trier les composants">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18m-4-4 4 4 4-4M13 5h8m-8 5h6m-6 5h3"/></svg>
+          <span id="sortDropdownLabel" class="lbl-full">Ordre manuel</span>
+          <span class="lbl-short">Tri</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-panel" id="sortDropdownPanel" role="group" aria-label="Ordre de tri">
+          <button type="button" class="dropdown-option active" data-value="cat">Ordre manuel</button>
+          <button type="button" class="dropdown-option" data-value="price-desc">Prix décroissant</button>
+          <button type="button" class="dropdown-option" data-value="price-asc">Prix croissant</button>
+          <button type="button" class="dropdown-option" data-value="name">Nom (A à Z)</button>
+          <button type="button" class="dropdown-option" data-value="recent">Récemment modifié</button>
+        </div>
+        <select id="sortSelect" hidden>
+          <option value="cat">Ordre manuel</option>
+          <option value="price-desc">Prix décroissant</option>
+          <option value="price-asc">Prix croissant</option>
+          <option value="name">Nom (A à Z)</option>
+          <option value="recent">Récemment modifié</option>
+        </select>
+      </div>
   </div>
-</div>
-
-<div class="app">
-
-  <div id="content"></div>
-
-</div>
+  <div id="content" tabindex="-1"></div>
+</main>
 
 <div class="overlay" id="overlay">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-header">
       <div class="modal-title" id="modalTitle">Ajouter un composant</div>
-      <button class="close-btn" id="closeModal">
+      <button class="close-btn" aria-label="Fermer" id="closeModal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
     <div class="modal-body-grid">
+    <div class="modal-column">
     <div class="field" id="catPickerField">
-      <label>Catégorie</label>
-      <div class="cat-picker" id="catPicker"></div>
+      <div class="field-label" id="catLabel">Catégorie</div>
+      <div class="cat-picker" id="catPicker" role="group" aria-labelledby="catLabel"></div>
     </div>
 
     <div class="field">
-      <label>Nom du composant</label>
-      <input type="text" id="fName" placeholder="ex. RTX 4080 Super">
+      <label for="fName">Nom du composant</label>
+      <input type="text" id="fName" required placeholder="ex. RTX 4080 Super">
     </div>
 
     <div class="field-row">
       <div class="field">
-        <label>Marque</label>
+        <label for="fBrand">Marque</label>
         <input type="text" id="fBrand" placeholder="ex. ASUS">
       </div>
       <div class="field">
-        <label>Quantité</label>
-        <input type="number" id="fQuantity" placeholder="1" min="1" step="1" value="1">
+        <label for="fQuantity">Quantité</label>
+        <input type="number" inputmode="numeric" id="fQuantity" placeholder="1" min="1" step="1" value="1">
       </div>
     </div>
 
     <div class="field-group">
     <div class="field-row">
       <div class="field">
-        <label>Prix réel unitaire (€)</label>
-        <input type="number" id="fPrice" placeholder="0" min="0" step="0.01">
+        <label for="fPrice">Prix actuel (€)</label>
+        <input type="number" inputmode="decimal" id="fPrice" placeholder="0" min="0" step="0.01">
       </div>
       <div class="field">
-        <label>Prix d'achat unitaire (€)</label>
-        <input type="number" id="fPurchasePrice" placeholder="optionnel" min="0" step="0.01">
+        <label for="fPurchasePrice">Prix payé (€)</label>
+        <input type="number" inputmode="decimal" id="fPurchasePrice" placeholder="optionnel" min="0" step="0.01">
       </div>
     </div>
-    <div style="font-size:11.5px; color:var(--text-tertiary); margin:-6px 0 16px; line-height:1.4;">Le prix d'achat sert à comparer avec le prix réel pour calculer l'économie réalisée. Les deux sont multipliés par la quantité.</div>
+    <p class="hint price-hint">Indique le prix actuel et, si tu l’as déjà acheté, le prix payé par unité. Le bilan tient compte de la quantité.</p>
     </div>
 
+    </div>
+    <div class="modal-column">
     <div class="field">
-      <label>Groupe (optionnel)</label>
+      <label for="fGroup">Groupe (optionnel)</label>
       <select id="fGroup"></select>
     </div>
 
     <div class="field">
-      <label>Statut</label>
-      <div class="toggle-row" id="statusToggle">
+      <div class="field-label" id="statusLabel">Statut</div>
+      <div class="toggle-row" id="statusToggle" role="group" aria-labelledby="statusLabel">
         <button type="button" data-status="wish" class="active wish">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           Souhaité
@@ -1015,9 +309,9 @@
     </div>
 
     <div class="field">
-      <label>Lien produit</label>
+      <label for="fUrl">Lien produit</label>
       <div class="link-row">
-        <input type="text" id="fUrl" placeholder="https://…">
+        <input type="url" autocomplete="off" id="fUrl" placeholder="https://…">
         <button type="button" class="ghost-btn" id="amazonSearchBtn" title="Ouvre le lien renseigné, ou lance une recherche Amazon s'il n'y en a pas encore">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           Chercher
@@ -1026,30 +320,34 @@
     </div>
 
     <div class="field">
-      <label>Image</label>
+      <label for="fImageUrl">Adresse de l’image</label>
       <div class="link-row">
-        <input type="text" id="fImageUrl" placeholder="https://…/image.jpg">
+        <input type="url" autocomplete="off" id="fImageUrl" placeholder="https://…/image.jpg">
         <button type="button" class="ghost-btn" id="fetchImageBtn">Télécharger</button>
       </div>
       <div id="imagePreviewWrap" style="display:none; margin-top:10px;">
-        <img id="imagePreview" style="width:100%; max-height:150px; object-fit:cover; border-radius:10px; border:1px solid var(--border-soft); display:block;">
+        <img alt="Aperçu de l’image" id="imagePreview" class="image-preview">
       </div>
     </div>
 
     <div class="field">
-      <label>Note</label>
+      <label for="fNote">Note</label>
       <textarea id="fNote" placeholder="Compatibilité, référence, détail…"></textarea>
     </div>
 
     <div class="field" id="historyField" style="display:none;">
-      <label>Historique des prix</label>
+      <div class="field-label">Historique des prix</div>
       <div class="history-box" id="historyBox"></div>
+    </div>
     </div>
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger" id="deleteBtn" style="display:none;">
+      <button class="btn btn-danger" id="deleteBtn" aria-label="Supprimer le composant" title="Supprimer le composant" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+      <button class="ghost-btn" id="duplicateBtn" style="display:none;" aria-label="Dupliquer" title="Dupliquer le composant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
       </button>
       <button class="btn btn-primary" id="saveBtn">Enregistrer</button>
     </div>
@@ -1057,38 +355,38 @@
 </div>
 
 <div class="overlay" id="groupOverlay">
-  <div class="modal" style="max-width:400px;">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
     <div class="modal-header">
       <div class="modal-title" id="groupModalTitle">Modifier le groupe</div>
-      <button class="close-btn" id="closeGroupModal">
+      <button class="close-btn" aria-label="Fermer" id="closeGroupModal">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
     <div class="field">
-      <label>Nom du groupe</label>
-      <input type="text" id="gName" placeholder="ex. PC principal">
+      <label for="gName">Nom du groupe</label>
+      <input type="text" id="gName" required placeholder="ex. PC principal">
     </div>
 
     <div class="field">
-      <label>Image</label>
+      <label for="gImageUrl">Adresse de l’image</label>
       <div class="link-row">
-        <input type="text" id="gImageUrl" placeholder="https://…/image.jpg">
+        <input type="url" autocomplete="off" id="gImageUrl" placeholder="https://…/image.jpg">
         <button type="button" class="ghost-btn" id="gFetchImageBtn">Télécharger</button>
       </div>
       <div id="gImagePreviewWrap" style="display:none; margin-top:10px;">
-        <img id="gImagePreview" style="width:100%; max-height:150px; object-fit:cover; border-radius:10px; border:1px solid var(--border-soft); display:block;">
+        <img alt="Aperçu de l’image" id="gImagePreview" class="image-preview">
       </div>
     </div>
 
     <div class="field">
-      <label>Prix d'achat total du groupe (optionnel)</label>
-      <input type="number" id="gPurchasePrice" placeholder="Prix réellement payé pour tout le groupe" step="0.01">
-      <div style="font-size:11.5px; color:var(--text-tertiary); margin-top:6px;">Comparé à la somme des prix réels des composants du groupe pour calculer l'économie réalisée sur l'ensemble — sans avoir besoin de saisir un prix d'achat par composant.</div>
+      <label for="gPurchasePrice">Prix d'achat total du groupe (optionnel)</label>
+      <input type="number" inputmode="decimal" id="gPurchasePrice" min="0" placeholder="Prix payé pour le groupe" step="0.01">
+      <p class="hint">Une fois tous les composants achetés, le prix du groupe remplace les prix d’achat individuels dans le bilan. Sinon, seuls les achats déjà réalisés sont comptés.</p>
     </div>
 
     <div class="modal-actions">
-      <button class="btn btn-danger" id="groupDeleteBtn" style="display:none;">
+      <button class="btn btn-danger" id="groupDeleteBtn" aria-label="Supprimer le groupe" title="Supprimer le groupe" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
       </button>
       <button class="btn btn-primary" id="groupSaveBtn">Enregistrer</button>
@@ -1097,2049 +395,155 @@
 </div>
 
 <div class="overlay" id="settingsOverlay">
-  <div class="modal modal-settings">
+  <div class="modal modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-header">
-      <div class="modal-title">Gérer les catégories</div>
-      <button class="close-btn" id="closeSettingsModal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <div class="modal-title" id="settingsTitle">Réglages</div>
+      <button class="close-btn" id="closeSettingsModal" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
+
     <div class="settings-layout">
-    <div class="settings-cats">
-    <div style="font-size:12px; color:var(--text-tertiary); margin:-6px 0 14px;">Glisse une catégorie par sa poignée pour la réorganiser. Les catégories encore utilisées par des composants doivent d'abord être vidées avant suppression.</div>
-    <div class="settings-cat-list" id="settingsCatList"></div>
-    </div>
+      <section class="storage-section settings-cats">
+        <div class="settings-section-head">
+          <h2>Catégories</h2>
+          <button type="button" class="ghost-btn" id="settingsAddCategoryBtn" aria-label="Nouvelle catégorie">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>
+            Ajouter
+          </button>
+        </div>
+        <p class="hint">Déplace les catégories avec les poignées ou les flèches du clavier. Seules les catégories vides peuvent être supprimées.</p>
+        <div class="settings-cat-list" id="settingsCatList"></div>
+        <button type="button" class="ghost-btn" id="settingsRestoreCategoryBtn" style="display:none;">Rétablir les catégories d’origine</button>
+      </section>
 
-    <div class="storage-section settings-sec-display">
-      <div class="storage-section-title">Affichage</div>
-      <div class="settings-toggle-row">
-        <div>
-          <div class="settings-toggle-label">Variations de prix &amp; économies</div>
-          <div class="settings-toggle-sub">Afficher les badges de variation de prix et d'économie réalisée sur les cartes</div>
+      <section class="storage-section settings-sec-display">
+        <h2>Affichage</h2>
+        <div class="field">
+          <label for="themeSelect">Apparence sur cet appareil</label>
+          <select id="themeSelect">
+            <option value="dark">Sombre</option>
+            <option value="light">Claire</option>
+            <option value="system">Selon le système</option>
+          </select>
         </div>
-        <button type="button" class="switch active" id="toggleSavingsBtn" role="switch" aria-checked="true" title="Activer/désactiver">
-          <span class="switch-knob"></span>
-        </button>
-      </div>
-    </div>
+        <div class="settings-toggle-row">
+          <div class="settings-toggle-label" id="savingsLabel">Variations de prix et économies sur les cartes</div>
+          <button type="button" class="switch active" id="toggleSavingsBtn" role="switch" aria-checked="true" aria-labelledby="savingsLabel">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      </section>
 
-    <div class="storage-section settings-sec-cloud">
-      <div class="storage-section-title">Sauvegarde cloud (compte)</div>
-
-      <div id="syncLoginBox">
-        <div style="font-size:11.5px; color:var(--text-tertiary); margin-bottom:10px; line-height:1.4;">
-          Sauvegarde et synchronise tes données entre tes appareils via ta Firebase Realtime Database, protégées par un compte
-          (e-mail + mot de passe). Il faut activer « E-mail/Mot de passe » dans Firebase → Authentication, et configurer les règles de sécurité de la base.
-        </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label>URL de la Realtime Database</label>
-          <input type="url" id="syncDbUrl" placeholder="https://ton-projet-default-rtdb.europe-west1.firebasedatabase.app" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </div>
-        <div class="field" style="margin-bottom:10px;">
-          <label>Clé API Web (Firebase → Paramètres du projet → Général)</label>
-          <input type="text" id="syncApiKey" placeholder="AIza…" autocapitalize="off" autocorrect="off" spellcheck="false">
-        </div>
-        <div class="field-row" style="margin-bottom:10px;">
-          <div class="field" style="margin-bottom:0;">
-            <label>E-mail</label>
+      <section class="storage-section settings-sec-cloud">
+        <h2>Sauvegarde cloud</h2>
+        <div id="syncLoginBox">
+          <p class="hint">Utilise le même projet Firebase sur tous tes appareils.</p>
+          <div class="field">
+            <label for="syncDbUrl">URL de la Realtime Database</label>
+            <input type="url" id="syncDbUrl" placeholder="https://projet.europe-west1.firebasedatabase.app" autocapitalize="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="syncApiKey">Clé API Web du projet Firebase</label>
+            <input type="text" id="syncApiKey" placeholder="AIza…" autocapitalize="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="field google-field">
+            <label for="syncProjectId">ID du projet Firebase pour Google</label>
+            <input id="syncProjectId" type="text" placeholder="Détecté depuis l’URL de la base" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <button type="button" class="google-btn" id="googleLogin">
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.22 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.17v2.84A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.11a6.7 6.7 0 0 1 0-4.22V7.05H2.17a11 11 0 0 0 0 9.9z"/><path fill="#ea4335" d="M12 5.36c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.83 6.05l3.67 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>
+            <span>Continuer avec Google</span>
+          </button>
+          <p class="hint">Tu as déjà un compte par e-mail ? Connecte-toi d’abord avec ton mot de passe, puis choisis « Associer Google ».</p>
+          <div class="field">
+            <label for="syncEmail">E-mail</label>
             <input type="email" id="syncEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>Mot de passe</label>
+          <div class="field">
+            <label for="syncPassword">Mot de passe</label>
             <input type="password" id="syncPassword" autocomplete="current-password">
           </div>
+          <div class="settings-actions">
+            <button type="button" class="ghost-btn" id="syncSignInBtn">Se connecter</button>
+            <button type="button" class="ghost-btn" id="syncSignUpBtn">Créer un compte</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="ghost-btn" id="syncSignInBtn" style="padding:8px 14px;">Se connecter</button>
-          <button type="button" class="ghost-btn" id="syncSignUpBtn" style="padding:8px 14px;">Créer un compte</button>
-        </div>
-      </div>
 
-      <div id="syncAccountBox" style="display:none;">
-        <div style="font-size:12.5px; margin-bottom:10px;">Connecté en tant que <b id="syncAccountEmail"></b></div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="ghost-btn" id="syncNowBtn" style="padding:8px 14px;">Sauvegarder maintenant</button>
-          <button type="button" class="ghost-btn" id="syncRestoreBtn" style="padding:8px 14px;">Restaurer depuis le cloud</button>
-          <button type="button" class="ghost-btn" id="syncSignOutBtn" style="padding:8px 14px;">Se déconnecter</button>
+        <div id="syncAccountBox" style="display:none;">
+          <div class="account-profile">
+            <img id="accountPhoto" alt="" width="42" height="42" referrerpolicy="no-referrer" hidden>
+            <div>
+              <strong id="accountName"></strong>
+              <div id="syncAccountEmail"></div>
+              <span id="googleLinked" hidden>Google associé</span>
+            </div>
+          </div>
+          <div id="googleLinkArea">
+            <button type="button" class="ghost-btn" id="googleLinkStart">Associer Google</button>
+            <div id="googleChallenge" hidden>
+              <p class="hint">Confirme le mot de passe de ton compte MiSetupTracker. Choisis ensuite le compte Google à associer à cet inventaire.</p>
+              <form id="googleVerify">
+                <div class="field google-field">
+                  <label for="linkProjectId">ID du projet Firebase</label>
+                  <input id="linkProjectId" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+                </div>
+                <div class="field google-field">
+                  <label for="linkPassword">Mot de passe MiSetupTracker</label>
+                  <input id="linkPassword" type="password" autocomplete="current-password" required>
+                </div>
+                <button class="ghost-btn" type="submit" id="linkAuthBtn">Confirmer mon identité</button>
+              </form>
+              <button type="button" class="google-btn" id="linkGoogle" hidden>Choisir mon compte Google</button>
+              <button type="button" class="ghost-btn" id="linkCancel">Annuler</button>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button type="button" class="ghost-btn" id="syncNowBtn">Sauvegarder maintenant</button>
+            <button type="button" class="ghost-btn" id="syncRestoreBtn">Restaurer depuis le cloud</button>
+            <button type="button" class="ghost-btn" id="syncSignOutBtn">Se déconnecter</button>
+          </div>
         </div>
-      </div>
+        <p id="googleStatus" class="hint" role="status" hidden></p>
+        <div><span id="syncStatusLabel" role="status">Non connecté</span></div>
+      </section>
 
-      <div style="margin-top:10px;"><span id="syncStatusLabel" style="font-size:12px; color:var(--text-tertiary);">Non connecté</span></div>
+      <section class="storage-section settings-sec-storage">
+        <h2>Stockage local</h2>
+        <div class="storage-bar-track"><div class="storage-bar-fill" id="storageBarFill"></div></div>
+        <div id="storageUsageLabel"></div>
+        <p class="hint">Les images téléchargées occupent de la place dans le navigateur. Exporte une sauvegarde JSON avant de les compresser.</p>
+        <button type="button" class="ghost-btn" id="optimizeImagesBtn">Optimiser les images</button>
+        <hr>
+        <button type="button" class="ghost-btn" id="undoBackupBtn" disabled>Restaurer la sauvegarde locale</button>
+        <p class="hint">Retrouve l’état précédent après un import, une optimisation ou un remplacement par les données du cloud.</p>
+      </section>
     </div>
 
-    <div class="storage-section settings-sec-storage">
-      <div class="storage-section-title">Stockage local</div>
-      <div class="storage-bar-track"><div class="storage-bar-fill" id="storageBarFill"></div></div>
-      <div class="storage-info-row">
-        <span id="storageUsageLabel">…</span>
-        <button type="button" class="ghost-btn" id="optimizeImagesBtn" style="padding:6px 12px; font-size:12px;">Optimiser les images</button>
-      </div>
-      <div style="font-size:11px; color:var(--text-tertiary); margin-top:6px; line-height:1.4;">Les images téléchargées sont stockées dans le navigateur, qui n'offre qu'un espace limité (quelques Mo). Si le stockage est plein, exporte d'abord tes données (bouton d'export en haut) pour ne rien perdre, puis clique sur "Optimiser les images" pour les compresser et libérer de la place.</div>
-    </div>
+    <div class="settings-footer">
+      <span>MiSetupTracker <span id="appVersion">2.0</span></span>
+      <span class="shortcuts"><kbd>/</kbd> Rechercher <kbd>A</kbd> Ajouter <kbd>,</kbd> Réglages <kbd>Échap</kbd> Fermer</span>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toast">
+<div class="toast" id="toast" role="status" aria-atomic="true">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-  <span id="toastMsg">Enregistré</span>
+  <span id="toastMsg"></span>
 </div>
 
-<div id="exportCard" style="position:fixed; left:-9999px; top:0; width:640px; pointer-events:none;"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<script>
-(function(){
-  "use strict";
 
-  var STORAGE_KEY = "setupTracker.v1";
+<dialog id="syncConflict" aria-labelledby="conflictTitle" aria-describedby="syncDetails">
+  <form method="dialog">
+    <h2 id="conflictTitle">Deux versions de ton setup</h2>
+    <p id="syncDetails"></p>
+    <button class="btn btn-primary" value="cloud">Restaurer le cloud ici</button>
+    <button class="ghost-btn" value="local">Remplacer le cloud par ma copie</button>
+    <button class="ghost-btn" value="cancel" autofocus>Annuler et suspendre</button>
+  </form>
+</dialog>
 
-  var CATEGORIES = [
-    { id:"cpu",     label:"Processeur",     mono:"CPU", color:"#0a84ff" },
-    { id:"gpu",     label:"Carte graphique",mono:"GPU", color:"#bf5af2" },
-    { id:"mb",      label:"Carte mère",     mono:"CM",  color:"#ff9f0a" },
-    { id:"ram",     label:"Mémoire vive",   mono:"RAM", color:"#30d158" },
-    { id:"storage", label:"Stockage",       mono:"SSD", color:"#64d2ff" },
-    { id:"psu",     label:"Alimentation",   mono:"ALIM",color:"#ff375f" },
-    { id:"case",    label:"Boîtier",        mono:"BOX", color:"#98989d" },
-    { id:"cooling", label:"Refroidissement",mono:"COOL",color:"#5ac8fa" },
-    { id:"display", label:"Écran",          mono:"ECR", color:"#ffd60a" },
-    { id:"periph",  label:"Périphériques",  mono:"PER", color:"#ac8e68" }
-  ];
-
-  var state = loadState();
-  var editingId = null;
-  var currentFilter = "all";
-  var currentSort = "cat";
-  var currentView = "groups";
-  var searchQuery = "";
-  var pendingImageData = null;
-  var originalImageUrl = "";
-  var expandedGroups = {};
-  var pcSectionExpanded = false;
-  var collapsedCategories = {};
-  var PC_CATEGORY_IDS = ["cpu","gpu","mb","ram","storage","psu","case","cooling"];
-
-  function loadState(){
-    try{
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if(raw){
-        var parsed = JSON.parse(raw);
-        if(!parsed.customCategories) parsed.customCategories = [];
-        if(!parsed.groups) parsed.groups = [];
-        if(!parsed.items) parsed.items = [];
-        if(!parsed.hiddenCategories) parsed.hiddenCategories = [];
-        if(!parsed.categoryOrder) parsed.categoryOrder = [];
-        if(!parsed.categoryOverrides) parsed.categoryOverrides = {};
-        if(parsed.showSavings === undefined) parsed.showSavings = true;
-        return parsed;
-      }
-    }catch(e){}
-    return { items:[], customCategories:[], groups:[], hiddenCategories:[], categoryOrder:[], categoryOverrides:{}, showSavings:true };
-  }
-
-  function saveState(){
-    try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }catch(e){
-      alert("Stockage local plein : impossible d'enregistrer. Exporte tes données (bouton d'export) pour ne rien perdre, puis va dans Réglages → Optimiser les images pour libérer de la place.");
-    }
-    pushStateToSync();
-  }
-
-  // ---------- sauvegarde cloud (Firebase Realtime Database + authentification e-mail / mot de passe) ----------
-  // Les données sont stockées sous /users/<uid>/setupTracker ; seules les règles de sécurité
-  // « auth.uid === $uid » (à configurer côté Firebase) en protègent l'accès.
-  var SYNC_CONFIG_KEY = "setupTracker.syncConfig";
-  var syncEventSource = null, syncEnabled = false, syncReady = false, syncFirstEvent = true, syncPendingPush = false;
-  var syncConn = 0;
-  var lastPushedAt = 0;
-  var syncDebounceTimer = null, syncReconnectTimer = null, syncTokenTimer = null;
-  var applyingRemoteSync = false;
-
-  function loadSyncConfig(){
-    try{ return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || 'null'); }catch(e){ return null; }
-  }
-  function saveSyncConfig(cfg){
-    try{ localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg)); }catch(e){}
-  }
-
-  function hashStr(s){
-    var h = 5381;
-    for(var i=0;i<s.length;i++){ h = ((h << 5) + h + s.charCodeAt(i)) | 0; }
-    return String(h);
-  }
-  function stateHash(){ return hashStr(JSON.stringify(state)); }
-
-  // Realtime Database supprime les tableaux/objets vides : on rétablit les valeurs par défaut.
-  function normalizeState(s){
-    s = s || {};
-    if(!s.items) s.items = [];
-    if(!s.customCategories) s.customCategories = [];
-    if(!s.groups) s.groups = [];
-    if(!s.hiddenCategories) s.hiddenCategories = [];
-    if(!s.categoryOrder) s.categoryOrder = [];
-    if(!s.categoryOverrides) s.categoryOverrides = {};
-    if(s.showSavings === undefined) s.showSavings = true;
-    return s;
-  }
-
-  function friendlyErr(err){
-    var m = (err && err.message) || '';
-    if(err && (err.name === 'TypeError' || m === 'Failed to fetch' || m === 'Load failed')) return 'connexion impossible (hors ligne ?)';
-    return m || 'échec de connexion';
-  }
-
-  function updateSyncStatusUI(kind, ts, msg){
-    var label = document.getElementById('syncStatusLabel');
-    if(!label) return;
-    if(kind === 'connected'){
-      label.textContent = 'Connexion au cloud…';
-      label.style.color = 'var(--accent)';
-    } else if(kind === 'synced'){
-      var d = ts ? new Date(ts) : new Date();
-      label.textContent = 'Sauvegardé à ' + d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
-      label.style.color = 'var(--green)';
-    } else if(kind === 'error'){
-      label.textContent = 'Erreur : ' + (msg || 'échec de connexion');
-      label.style.color = 'var(--red)';
-    } else {
-      label.textContent = 'Non connecté';
-      label.style.color = 'var(--text-tertiary)';
-    }
-  }
-
-  function normalizeRtdbUrl(raw){
-    raw = (raw || '').trim();
-    if(!raw) return null;
-    // enlève espaces invisibles (copier/coller iOS)
-    raw = raw.replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '');
-    // extrait juste la partie URL, même si du texte est collé autour (ex. "https://...app/ : null")
-    var m = raw.match(/https:\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
-    if(!m) return null;
-    return m[0];
-  }
-
-  // ----- authentification (API REST Firebase Auth, sans SDK) -----
-  var AUTH_ERRORS = [
-    ['EMAIL_EXISTS', 'Un compte existe déjà avec cet e-mail : utilise « Se connecter ».'],
-    ['INVALID_LOGIN_CREDENTIALS', 'E-mail ou mot de passe incorrect.'],
-    ['INVALID_PASSWORD', 'E-mail ou mot de passe incorrect.'],
-    ['EMAIL_NOT_FOUND', 'E-mail ou mot de passe incorrect.'],
-    ['WEAK_PASSWORD', 'Mot de passe trop court (6 caractères minimum).'],
-    ['INVALID_EMAIL', 'Adresse e-mail invalide.'],
-    ['MISSING_PASSWORD', 'Saisis un mot de passe.'],
-    ['USER_DISABLED', 'Ce compte a été désactivé.'],
-    ['TOO_MANY_ATTEMPTS', 'Trop de tentatives : réessaie dans quelques minutes.'],
-    ['OPERATION_NOT_ALLOWED', "La connexion par e-mail/mot de passe n'est pas activée (Firebase → Authentication → Sign-in method)."],
-    ['SIGNUP_NOT_ALLOWED', "La création de compte est désactivée dans ce projet Firebase."],
-    ['API key not valid', "Clé API Web invalide."],
-    ['API_KEY_INVALID', "Clé API Web invalide."]
-  ];
-  function authErrorMessage(code){
-    code = String(code || '');
-    for(var i=0;i<AUTH_ERRORS.length;i++){
-      if(code.indexOf(AUTH_ERRORS[i][0]) !== -1) return AUTH_ERRORS[i][1];
-    }
-    return "Échec de l'authentification" + (code ? ' (' + code + ')' : '') + '.';
-  }
-
-  function authRequest(kind, apiKey, email, password){
-    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:' + kind + '?key=' + encodeURIComponent(apiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
-    }).then(function(res){
-      return res.json().then(function(j){
-        if(!res.ok) throw new Error(authErrorMessage(j && j.error && j.error.message));
-        return j;
-      });
-    });
-  }
-
-  function refreshIdToken(cfg){
-    return fetch('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(cfg.apiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(cfg.refreshToken)
-    }).then(function(res){
-      return res.json().then(function(j){
-        if(!res.ok){
-          var e = new Error('Session expirée : reconnecte-toi.');
-          e.sessionExpired = true;
-          throw e;
-        }
-        var fresh = loadSyncConfig() || cfg;
-        fresh.idToken = j.id_token;
-        fresh.refreshToken = j.refresh_token || fresh.refreshToken;
-        fresh.expiresAt = Date.now() + Number(j.expires_in || 3600) * 1000;
-        fresh.uid = j.user_id || fresh.uid;
-        saveSyncConfig(fresh);
-        return fresh;
-      });
-    });
-  }
-
-  function ensureToken(){
-    var cfg = loadSyncConfig();
-    if(!cfg || !cfg.refreshToken) return Promise.reject(new Error('non connecté'));
-    if(cfg.idToken && cfg.expiresAt && cfg.expiresAt - Date.now() > 120000) return Promise.resolve(cfg);
-    return refreshIdToken(cfg);
-  }
-
-  function userNodeUrl(cfg){
-    return cfg.baseUrl + '/users/' + encodeURIComponent(cfg.uid) + '/setupTracker.json?auth=' + encodeURIComponent(cfg.idToken);
-  }
-
-  // ----- application des données reçues du cloud -----
-  function applyRemote(remote){
-    applyingRemoteSync = true;
-    state = normalizeState(remote.state);
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
-    render();
-    applyingRemoteSync = false;
-    var cfg = loadSyncConfig();
-    if(cfg){
-      cfg.lastHash = stateHash();
-      cfg.lastRemoteAt = remote.updatedAt;
-      saveSyncConfig(cfg);
-    }
-    updateSyncStatusUI('synced', remote.updatedAt);
-  }
-
-  function markReady(){
-    syncReady = true;
-    if(syncPendingPush){ syncPendingPush = false; pushStateToSync(true); }
-  }
-
-  // Premier état reçu après (re)connexion : comparaison à trois voies pour ne jamais écraser sans prévenir.
-  function handleInitialRemote(remote, cfg){
-    var hasRemote = !!(remote && remote.state);
-    if(!hasRemote){ syncReady = true; syncPendingPush = false; pushStateToSync(true); return; }
-    var localChanged = (cfg.lastHash == null) || (stateHash() !== cfg.lastHash);
-    var remoteChanged = remote.updatedAt !== cfg.lastRemoteAt;
-    var localEmpty = !state.items.length && !state.groups.length;
-
-    if(localEmpty || (!localChanged && remoteChanged)){ applyRemote(remote); markReady(); return; }
-    if(!localChanged && !remoteChanged){ updateSyncStatusUI('synced', remote.updatedAt); markReady(); return; }
-    if(localChanged && !remoteChanged){ syncReady = true; syncPendingPush = false; pushStateToSync(true); return; }
-
-    // Les deux côtés ont changé : on demande.
-    var nbCloud = (remote.state.items || []).length;
-    var when = remote.updatedAt ? new Date(remote.updatedAt).toLocaleString('fr-FR') : '?';
-    var useCloud = confirm(
-      "Ton compte contient déjà une sauvegarde cloud (" + nbCloud + " composant" + (nbCloud>1?'s':'') + ", modifiée le " + when + ") " +
-      "différente des données de cet appareil.\n\n" +
-      "OK = remplacer les données de cet appareil par celles du cloud.\n" +
-      "Annuler = garder cet appareil et écraser le cloud."
-    );
-    if(useCloud){ applyRemote(remote); markReady(); }
-    else { syncReady = true; syncPendingPush = false; pushStateToSync(true); }
-  }
-
-  function handleRemoteEvent(rawData){
-    var payload;
-    try{ payload = JSON.parse(rawData); }catch(e){ return; }
-    if(!payload || payload.path !== '/') return;
-    var cfg = loadSyncConfig();
-    if(!cfg) return;
-    var remote = payload.data;
-    var first = syncFirstEvent;
-    syncFirstEvent = false;
-
-    if(remote && remote.updatedAt === lastPushedAt){ // écho de notre propre écriture
-      cfg.lastRemoteAt = remote.updatedAt;
-      saveSyncConfig(cfg);
-      updateSyncStatusUI('synced', remote.updatedAt);
-      if(first) markReady();
-      return;
-    }
-    if(first){ handleInitialRemote(remote, cfg); return; }
-    if(remote && remote.state){ applyRemote(remote); }
-    else { pushStateToSync(true); } // sauvegarde supprimée côté cloud : on la recrée
-  }
-
-  // ----- flux temps réel -----
-  function scheduleReconnect(ms){
-    clearTimeout(syncReconnectTimer);
-    syncReconnectTimer = setTimeout(openStream, ms);
-  }
-
-  function handleSessionExpired(){
-    stopSync();
-    var cfg = loadSyncConfig() || {};
-    cfg.enabled = false;
-    delete cfg.idToken; delete cfg.refreshToken; delete cfg.expiresAt; delete cfg.uid;
-    delete cfg.lastHash; delete cfg.lastRemoteAt;
-    saveSyncConfig(cfg);
-    refreshSyncSettingsUI();
-    updateSyncStatusUI('error', null, 'session expirée, reconnecte-toi dans les réglages.');
-  }
-
-  function openStream(){
-    if(!syncEnabled) return;
-    var myConn = ++syncConn;
-    if(syncEventSource){ syncEventSource.close(); syncEventSource = null; }
-    clearTimeout(syncTokenTimer);
-    ensureToken().then(function(cfg){
-      if(myConn !== syncConn || !syncEnabled) return;
-      var es = new EventSource(userNodeUrl(cfg));
-      syncEventSource = es;
-      syncFirstEvent = true;
-      es.addEventListener('put', function(e){ if(myConn === syncConn) handleRemoteEvent(e.data); });
-      es.addEventListener('auth_revoked', function(){ if(myConn === syncConn){ es.close(); scheduleReconnect(300); } });
-      es.addEventListener('cancel', function(){
-        if(myConn !== syncConn) return;
-        es.close();
-        updateSyncStatusUI('error', null, "accès refusé par les règles de sécurité de la base.");
-        scheduleReconnect(30000);
-      });
-      es.onerror = function(){
-        if(myConn !== syncConn) return;
-        es.close();
-        if(syncEventSource === es) syncEventSource = null;
-        ensureToken().then(function(c){ return fetch(userNodeUrl(c)); }).then(function(res){
-          var denied = (res.status === 401 || res.status === 403);
-          updateSyncStatusUI('error', null, denied
-            ? "accès refusé par les règles de sécurité de la base (vérifie qu'elles autorisent /users/<ton uid>)."
-            : 'connexion interrompue, nouvelle tentative…');
-          scheduleReconnect(denied ? 30000 : 5000);
-        }).catch(function(err){
-          if(err && err.sessionExpired){ handleSessionExpired(); return; }
-          updateSyncStatusUI('error', null, friendlyErr(err));
-          scheduleReconnect(8000);
-        });
-      };
-      // Reconnexion proactive avant l'expiration du jeton (1 h) pour éviter une coupure.
-      var wait = Math.max(60000, (cfg.expiresAt || 0) - Date.now() - 90000);
-      syncTokenTimer = setTimeout(openStream, wait);
-    }).catch(function(err){
-      if(myConn !== syncConn) return;
-      if(err && err.sessionExpired){ handleSessionExpired(); return; }
-      updateSyncStatusUI('error', null, friendlyErr(err));
-      scheduleReconnect(10000);
-    });
-  }
-
-  function startSync(){
-    stopSync();
-    syncEnabled = true;
-    syncReady = false;
-    syncPendingPush = false;
-    syncFirstEvent = true;
-    updateSyncStatusUI('connected');
-    openStream();
-  }
-
-  function stopSync(){
-    syncConn++;
-    clearTimeout(syncReconnectTimer);
-    clearTimeout(syncTokenTimer);
-    clearTimeout(syncDebounceTimer);
-    if(syncEventSource){ syncEventSource.close(); syncEventSource = null; }
-    syncEnabled = false;
-    syncReady = false;
-  }
-
-  function pushStateToSync(immediate){
-    if(!syncEnabled || applyingRemoteSync) return;
-    if(!syncReady){ syncPendingPush = true; return; } // on attend le premier état du cloud avant d'écrire
-    clearTimeout(syncDebounceTimer);
-    var run = function(){
-      ensureToken().then(function(cfg){
-        var stateStr = JSON.stringify(state);
-        var ts = Date.now();
-        lastPushedAt = ts;
-        return fetch(userNodeUrl(cfg), {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: '{"state":' + stateStr + ',"updatedAt":' + ts + '}'
-        }).then(function(res){
-          if(res.status === 401 || res.status === 403) throw new Error("accès refusé par les règles de sécurité de la base.");
-          if(!res.ok) throw new Error('HTTP ' + res.status);
-          var c = loadSyncConfig() || cfg;
-          c.lastHash = hashStr(stateStr);
-          c.lastRemoteAt = ts;
-          saveSyncConfig(c);
-          updateSyncStatusUI('synced', ts);
-        });
-      }).catch(function(err){
-        if(err && err.sessionExpired){ handleSessionExpired(); return; }
-        updateSyncStatusUI('error', null, friendlyErr(err));
-      });
-    };
-    if(immediate) run(); else syncDebounceTimer = setTimeout(run, 900);
-  }
-
-  function restoreFromCloud(){
-    ensureToken().then(function(cfg){
-      return fetch(userNodeUrl(cfg)).then(function(res){
-        if(res.status === 401 || res.status === 403) throw new Error("accès refusé par les règles de sécurité de la base.");
-        if(!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      });
-    }).then(function(remote){
-      if(!remote || !remote.state){ alert("Aucune sauvegarde trouvée dans le cloud pour ce compte."); return; }
-      var n = (remote.state.items || []).length;
-      var when = remote.updatedAt ? new Date(remote.updatedAt).toLocaleString('fr-FR') : '?';
-      if(!confirm("Remplacer les données de cet appareil par la sauvegarde cloud (" + n + " composant" + (n>1?'s':'') + ", du " + when + ") ?")) return;
-      applyRemote(remote);
-      showToast('Données restaurées');
-    }).catch(function(err){
-      if(err && err.sessionExpired){ handleSessionExpired(); return; }
-      alert('Restauration impossible : ' + friendlyErr(err));
-    });
-  }
-
-  function refreshSyncSettingsUI(){
-    var cfg = loadSyncConfig();
-    var loggedIn = !!(cfg && cfg.enabled && cfg.refreshToken);
-    var loginBox = document.getElementById('syncLoginBox');
-    var accountBox = document.getElementById('syncAccountBox');
-    if(loginBox) loginBox.style.display = loggedIn ? 'none' : '';
-    if(accountBox) accountBox.style.display = loggedIn ? '' : 'none';
-    if(loggedIn){
-      var em = document.getElementById('syncAccountEmail');
-      if(em) em.textContent = cfg.email || '';
-    } else if(cfg){
-      var urlField = document.getElementById('syncDbUrl');
-      var keyField = document.getElementById('syncApiKey');
-      var mailField = document.getElementById('syncEmail');
-      if(urlField && !urlField.value) urlField.value = cfg.baseUrl || '';
-      if(keyField && !keyField.value) keyField.value = cfg.apiKey || '';
-      if(mailField && !mailField.value) mailField.value = cfg.email || '';
-    }
-    if(!loggedIn && !syncEnabled) updateSyncStatusUI('signedout');
-  }
-
-  function initSyncFromConfig(){
-    var cfg = loadSyncConfig();
-    refreshSyncSettingsUI();
-    // Ancienne synchro par « code » (sans compte) : désactivée, elle n'était pas protégée.
-    if(cfg && cfg.enabled && cfg.refreshToken && cfg.baseUrl && cfg.uid){
-      startSync();
-    }
-  }
-
-  // ---------- storage usage / image optimization ----------
-  var STORAGE_QUOTA_ESTIMATE = 5 * 1024 * 1024; // estimation prudente (quota réel variable selon navigateur)
-
-  function currentStorageBytes(){
-    try{
-      var raw = localStorage.getItem(STORAGE_KEY) || "";
-      return new Blob([raw]).size;
-    }catch(e){ return 0; }
-  }
-
-  function formatBytes(n){
-    if(n < 1024) return n + " o";
-    if(n < 1024*1024) return (n/1024).toFixed(0) + " Ko";
-    return (n/(1024*1024)).toFixed(1) + " Mo";
-  }
-
-  function updateStorageUsage(){
-    var used = currentStorageBytes();
-    var pct = Math.min(100, Math.round((used / STORAGE_QUOTA_ESTIMATE) * 100));
-    var fill = document.getElementById('storageBarFill');
-    var label = document.getElementById('storageUsageLabel');
-    if(!fill || !label) return;
-    fill.style.width = pct + '%';
-    fill.classList.remove('warn','crit');
-    if(pct >= 90) fill.classList.add('crit');
-    else if(pct >= 65) fill.classList.add('warn');
-    label.textContent = formatBytes(used) + ' utilisés (estimation ~' + pct + '% d\'un espace typique de ' + formatBytes(STORAGE_QUOTA_ESTIMATE) + ')';
-  }
-
-  function optimizeAllImages(){
-    var btn = document.getElementById('optimizeImagesBtn');
-    var candidates = state.items.filter(function(it){ return it.imageData && it.imageData.indexOf('data:image') === 0; });
-    if(!candidates.length){ showToast('Aucune image à optimiser'); return; }
-    var before = currentStorageBytes();
-    btn.disabled = true; btn.textContent = 'Optimisation…';
-    var i = 0;
-    function next(){
-      if(i >= candidates.length){
-        saveState();
-        updateStorageUsage();
-        var after = currentStorageBytes();
-        var saved = Math.max(0, before - after);
-        btn.disabled = false; btn.textContent = 'Optimiser les images';
-        showToast(saved > 0 ? (formatBytes(saved) + ' libérés') : 'Images déjà optimisées');
-        render();
-        return;
-      }
-      var it = candidates[i];
-      compressDataUrl(it.imageData, 480, 0.72).then(function(compressed){
-        it.imageData = compressed;
-        i++;
-        next();
-      });
-    }
-    next();
-  }
-  var optimizeImagesBtn = document.getElementById('optimizeImagesBtn');
-  if(optimizeImagesBtn){ optimizeImagesBtn.addEventListener('click', optimizeAllImages); }
-
-  function allCategories(){
-    var hidden = state.hiddenCategories || [];
-    var base = CATEGORIES.filter(function(c){ return hidden.indexOf(c.id) === -1; });
-    var all = base.concat(state.customCategories.map(function(c){
-      return { id:c.id, label:c.label, mono:c.mono, color:"#6e6e73" };
-    }));
-    var overrides = state.categoryOverrides || {};
-    all = all.map(function(c){
-      var ov = overrides[c.id];
-      if(!ov) return c;
-      var merged = {};
-      for(var k in c){ merged[k] = c[k]; }
-      if(ov.label) merged.label = ov.label;
-      if(ov.mono) merged.mono = ov.mono;
-      return merged;
-    });
-    var order = state.categoryOrder || [];
-    all.sort(function(a,b){
-      var ia = order.indexOf(a.id), ib = order.indexOf(b.id);
-      if(ia === -1 && ib === -1) return 0;
-      if(ia === -1) return 1;
-      if(ib === -1) return -1;
-      return ia - ib;
-    });
-    return all;
-  }
-
-  function catInfo(id){
-    var all = allCategories();
-    for(var i=0;i<all.length;i++){ if(all[i].id === id) return all[i]; }
-    return { id:id, label:id, mono:"?", color:"#6e6e73" };
-  }
-
-  function euro(n){
-    n = Number(n) || 0;
-    return n.toLocaleString('fr-FR', { style:'currency', currency:'EUR', maximumFractionDigits: n % 1 === 0 ? 0 : 2 });
-  }
-
-  function itemQty(it){ return Number(it.quantity) || 1; }
-  function itemTotal(it){ return (Number(it.price)||0) * itemQty(it); }
-  function itemPurchaseTotal(it){ return it.purchasePrice != null ? (Number(it.purchasePrice)||0) * itemQty(it) : null; }
-
-  function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36); }
-
-  function todayStr(){
-    var d = new Date();
-    return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' });
-  }
-
-  // ---------- rendering ----------
-  var APP_NAME = "MiSetupTracker";
-
-  function render(){
-    renderStats();
-    renderContent();
-    renderSetupName();
-  }
-
-  function renderSetupName(){
-    document.getElementById('setupSub').textContent = state.items.length + (state.items.length > 1 ? " éléments" : " élément");
-  }
-
-  function renderStats(){
-    var total = 0, owned = 0, wish = 0, savings = 0;
-
-    state.items.forEach(function(it){
-      var p = itemTotal(it);
-      total += p;
-      if(it.status === 'owned') owned += p; else wish += p;
-      var pt = itemPurchaseTotal(it);
-      if(pt != null){
-        savings += p - pt;
-      }
-    });
-
-    state.groups.forEach(function(g){
-      if(g.purchasePrice == null) return;
-      var groupRealTotal = state.items
-        .filter(function(it){ return it.groupId === g.id; })
-        .reduce(function(s,it){ return s + itemTotal(it); }, 0);
-      savings += groupRealTotal - (Number(g.purchasePrice)||0);
-    });
-
-    document.getElementById('statTotal').textContent = euro(total);
-    document.getElementById('statOwned').textContent = euro(owned);
-    document.getElementById('statWish').textContent = euro(wish);
-    document.getElementById('statCount').textContent = state.items.length;
-    var savEl = document.getElementById('statSavings');
-    if(savEl) savEl.textContent = (savings>=0?'':'-') + euro(Math.abs(savings));
-  }
-
-  function filteredSorted(){
-    var items = state.items.slice();
-    if(currentFilter !== 'all'){
-      items = items.filter(function(it){ return it.status === currentFilter; });
-    }
-    if(searchQuery){
-      var q = searchQuery.toLowerCase();
-      items = items.filter(function(it){
-        return (it.name||'').toLowerCase().indexOf(q) > -1 ||
-               (it.brand||'').toLowerCase().indexOf(q) > -1 ||
-               (it.note||'').toLowerCase().indexOf(q) > -1;
-      });
-    }
-    switch(currentSort){
-      case 'price-desc': items.sort(function(a,b){ return itemTotal(b)-itemTotal(a); }); break;
-      case 'price-asc': items.sort(function(a,b){ return itemTotal(a)-itemTotal(b); }); break;
-      case 'name': items.sort(function(a,b){ return (a.name||'').localeCompare(b.name||''); }); break;
-      case 'recent': items.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); }); break;
-      default:
-        var order = allCategories().map(function(c){return c.id;});
-        items.sort(function(a,b){
-          var ca = order.indexOf(a.category), cb = order.indexOf(b.category);
-          if(ca !== cb) return ca - cb;
-          return (a.order||0) - (b.order||0);
-        });
-    }
-    return items;
-  }
-
-  function renderContent(){
-    var container = document.getElementById('content');
-    var items = filteredSorted();
-
-    if(state.items.length === 0){
-      container.innerHTML =
-        '<div class="empty-global">' +
-        emptyIconSvg() +
-        '<h3>Aucun composant pour l\'instant</h3>' +
-        '<p>Ajoute ton premier élément depuis une catégorie ci-dessous.</p>' +
-        '</div>' + categoryGridsHtml([]);
-      attachGridEvents();
-      return;
-    }
-
-    if(items.length === 0){
-      container.innerHTML = '<div class="empty-global">' + emptyIconSvg() +
-        '<h3>Aucun résultat</h3><p>Essaie une autre recherche ou un autre filtre.</p></div>';
-      return;
-    }
-
-    if(currentView === 'groups'){
-      container.innerHTML = groupsViewHtml(items);
-    } else if(currentSort === 'cat' && currentFilter === 'all' && !searchQuery){
-      container.innerHTML = categoryGridsHtml(items);
-    } else {
-      container.innerHTML = '<div class="grid">' + items.map(function(it){ return cardHtml(it, 'flat'); }).join('') + '</div>';
-    }
-    container.classList.toggle('manual-order', currentSort === 'cat');
-    attachGridEvents();
-  }
-
-  function plusSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-  }
-  function editIconSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-  }
-  function chevronSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>';
-  }
-  function dragHandleSvg(){
-    return '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
-  }
-  function groupsViewHtml(items){
-    var byGroup = {};
-    var ungrouped = [];
-    items.forEach(function(it){
-      if(it.groupId && state.groups.some(function(g){ return g.id === it.groupId; })){
-        if(!byGroup[it.groupId]) byGroup[it.groupId] = [];
-        byGroup[it.groupId].push(it);
-      } else {
-        ungrouped.push(it);
-      }
-    });
-
-    var html = '';
-    if(state.groups.length === 0){
-      html += '<div class="empty-global" style="padding:50px 20px;">' + emptyIconSvg() +
-        '<h3>Aucun groupe pour l\'instant</h3>' +
-        '<p>Crée un groupe (ex. "PC principal") pour rassembler plusieurs composants en un seul produit.</p></div>';
-    }
-
-    html += '<div class="grid">';
-    state.groups.forEach(function(g){
-      var list = byGroup[g.id] || [];
-      // En dehors du filtre "Tout" (ou avec une recherche active), on masque les groupes
-      // qui n'ont aucun composant correspondant plutôt que d'afficher une carte vide.
-      if(list.length === 0 && (currentFilter !== 'all' || searchQuery)) return;
-      var isOpen = !!expandedGroups[g.id];
-      html += groupCardHtml(g, list, isOpen);
-      if(isOpen){
-        html += list.map(function(it){ return cardHtml(it, 'group:'+g.id); }).join('');
-        html += '<div class="empty-slot" data-add-group="' + g.id + '">' + plusSvg() + '<span>Ajouter au groupe</span></div>';
-      }
-    });
-    if(ungrouped.length){
-      html += ungrouped.map(function(it){ return cardHtml(it, 'ungrouped'); }).join('');
-    }
-    html += '</div>';
-
-    return html;
-  }
-
-  function groupCardHtml(g, list, isOpen){
-    var subtotal = list.reduce(function(s,it){ return s + itemTotal(it); }, 0);
-    var imgSrc = g.imageData || g.imageUrl || '';
-    var savings = '';
-    if(state.showSavings !== false){
-      var groupPurchaseTotal = null;
-      if(g.purchasePrice != null){
-        groupPurchaseTotal = Number(g.purchasePrice) || 0;
-      } else if(list.some(function(it){ return it.purchasePrice != null; })){
-        // Pas de prix d'achat défini sur le groupe : on le déduit en comparant
-        // le total réel à la somme des prix d'achat renseignés sur les composants.
-        groupPurchaseTotal = list.reduce(function(s,it){
-          var pt = itemPurchaseTotal(it);
-          return s + (pt != null ? pt : itemTotal(it));
-        }, 0);
-      }
-      if(groupPurchaseTotal != null){
-        var save = subtotal - groupPurchaseTotal;
-        if(Math.abs(save) > 0.001){
-          savings = '<div class="card-savings ' + (save>0?'pos':'neg') + '">' +
-            (save>0 ? 'Économie ' + euro(save) : 'Payé ' + euro(Math.abs(save)) + ' de plus') + '</div>';
-        }
-      }
-    }
-    var topHtml = imgSrc
-      ? '<div class="card-thumb-banner" style="background-image:url(\'' + cssUrl(imgSrc) + '\');"></div>'
-      : '<div class="card-top"><div class="monogram" style="background:' + hexA('#5e5ce6',0.18) + ';color:#5e5ce6;">GRP</div></div>';
-    return '<div class="card group-card' + (isOpen?' expanded':'') + '" data-group-toggle="' + g.id + '">' +
-      '<button class="group-card-edit" data-group-edit="' + g.id + '">' + editIconSvg() + '</button>' +
-      topHtml +
-      '<div class="card-cat">Groupe</div>' +
-      '<div class="card-name">' + escapeHtml(g.name) + '</div>' +
-      '<div class="card-brand">' + list.length + (list.length>1?' composants':' composant') +
-        '<span class="group-card-chevron">' + chevronSvg() + '</span></div>' +
-      (savings ? ('<div class="card-extra">' + savings + '</div>') : '') +
-      '<div class="card-bottom"><div class="card-price">' + euro(subtotal) + '</div></div>' +
-    '</div>';
-  }
-
-  function addGroup(){
-    openGroupModal(null);
-  }
-
-  var editingGroupId = null;
-  var groupPendingImageData = null;
-  var groupOriginalImageUrl = "";
-
-  function showGroupImagePreview(src){
-    document.getElementById('gImagePreviewWrap').style.display = 'block';
-    document.getElementById('gImagePreview').src = src;
-  }
-  function hideGroupImagePreview(){
-    document.getElementById('gImagePreviewWrap').style.display = 'none';
-    document.getElementById('gImagePreview').src = '';
-  }
-
-  function openGroupModal(id){
-    editingGroupId = id;
-    var g = id ? state.groups.find(function(x){ return x.id === id; }) : null;
-
-    document.getElementById('groupModalTitle').textContent = g ? 'Modifier le groupe' : 'Nouveau groupe';
-    document.getElementById('gName').value = g ? g.name : '';
-    document.getElementById('gImageUrl').value = g ? (g.imageUrl||'') : '';
-    document.getElementById('gPurchasePrice').value = (g && g.purchasePrice!=null) ? g.purchasePrice : '';
-    groupOriginalImageUrl = g ? (g.imageUrl||'') : '';
-    groupPendingImageData = g ? (g.imageData||null) : null;
-    if(g && (g.imageData || g.imageUrl)){ showGroupImagePreview(g.imageData || g.imageUrl); }
-    else { hideGroupImagePreview(); }
-    document.getElementById('groupDeleteBtn').style.display = g ? 'flex' : 'none';
-
-    document.getElementById('groupOverlay').classList.add('show');
-    setTimeout(function(){ document.getElementById('gName').focus(); }, 300);
-  }
-
-  function closeGroupModal(){
-    document.getElementById('groupOverlay').classList.remove('show');
-    editingGroupId = null;
-  }
-  document.getElementById('closeGroupModal').addEventListener('click', closeGroupModal);
-  document.getElementById('groupOverlay').addEventListener('click', function(e){
-    if(e.target.id === 'groupOverlay') closeGroupModal();
-  });
-
-  document.getElementById('gImageUrl').addEventListener('input', function(){
-    if(this.value.trim() !== groupOriginalImageUrl){ groupPendingImageData = null; }
-  });
-  document.getElementById('gImageUrl').addEventListener('blur', function(){
-    var url = this.value.trim();
-    if(url){ showGroupImagePreview(groupPendingImageData || url); } else { hideGroupImagePreview(); }
-  });
-
-  document.getElementById('gFetchImageBtn').addEventListener('click', function(){
-    var url = document.getElementById('gImageUrl').value.trim();
-    if(!url) return;
-    var btn = this;
-    var original = btn.textContent;
-    btn.textContent = '…';
-    btn.disabled = true;
-    attemptDownloadImage(url).then(function(dataUrl){
-      groupPendingImageData = dataUrl;
-      showGroupImagePreview(dataUrl);
-      showToast('Image enregistrée en local');
-    }).catch(function(){
-      groupPendingImageData = null;
-      showGroupImagePreview(url);
-      showToast('Image non téléchargeable ici — le lien direct sera utilisé');
-    }).finally(function(){
-      btn.textContent = original;
-      btn.disabled = false;
-    });
-  });
-
-  document.getElementById('groupSaveBtn').addEventListener('click', function(){
-    var name = document.getElementById('gName').value.trim();
-    if(!name){ document.getElementById('gName').focus(); return; }
-    var imgUrl = document.getElementById('gImageUrl').value.trim();
-    var imgData = groupPendingImageData || null;
-    var priceRaw = document.getElementById('gPurchasePrice').value.trim();
-    var purchasePrice = priceRaw === '' ? null : (Number(priceRaw) || 0);
-
-    if(editingGroupId){
-      var g = state.groups.find(function(x){ return x.id === editingGroupId; });
-      g.name = name; g.imageUrl = imgUrl; g.imageData = imgData; g.purchasePrice = purchasePrice;
-      showToast('Groupe mis à jour');
-    } else {
-      var newG = { id:'grp_'+uid(), name:name, imageUrl:imgUrl, imageData:imgData, purchasePrice:purchasePrice, createdAt:Date.now() };
-      state.groups.push(newG);
-      expandedGroups[newG.id] = true;
-      showToast('Groupe créé');
-    }
-    saveState();
-    closeGroupModal();
-    render();
-  });
-
-  document.getElementById('groupDeleteBtn').addEventListener('click', function(){
-    if(!editingGroupId) return;
-    var g = state.groups.find(function(x){ return x.id === editingGroupId; });
-    if(!confirm('Supprimer le groupe "' + g.name + '" ? Les composants restent, ils seront simplement dégroupés.')) return;
-    state.items.forEach(function(it){ if(it.groupId === editingGroupId) it.groupId = null; });
-    state.groups = state.groups.filter(function(x){ return x.id !== editingGroupId; });
-    delete expandedGroups[editingGroupId];
-    saveState();
-    closeGroupModal();
-    render();
-    showToast('Groupe supprimé');
-  });
-
-  function editGroup(id){
-    openGroupModal(id);
-  }
-
-  function emptyIconSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16"/><path d="M10 4v16"/></svg>';
-  }
-
-  function categoryBlockHtml(cat, list){
-    var isOpen = !collapsedCategories[cat.id];
-    var html = '<button class="pc-section-header cat-section-header' + (isOpen?' open':'') + '" data-cat-toggle="' + cat.id + '">' +
-      '<span>' + escapeHtml(cat.label) + '<span class="pc-count">' + list.length + '</span></span>' +
-      '<svg class="pc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
-    '</button>';
-    if(isOpen){
-      html += '<div class="grid">';
-      html += list.map(function(it){ return cardHtml(it, 'cat:'+cat.id); }).join('');
-      html += '<div class="empty-slot" data-add-cat="' + cat.id + '">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-        '<span>Ajouter</span></div>';
-      html += '</div>';
-    }
-    return html;
-  }
-
-  function categoryGridsHtml(items){
-    var byCat = {};
-    items.forEach(function(it){
-      if(!byCat[it.category]) byCat[it.category] = [];
-      byCat[it.category].push(it);
-    });
-    var all = allCategories();
-    var pcCats = all.filter(function(c){ return PC_CATEGORY_IDS.indexOf(c.id) !== -1; });
-    var otherCats = all.filter(function(c){ return PC_CATEGORY_IDS.indexOf(c.id) === -1; });
-    var pcCount = pcCats.reduce(function(sum,c){ return sum + (byCat[c.id]||[]).length; }, 0);
-
-    var html = '';
-    html += '<button class="pc-section-header' + (pcSectionExpanded?' open':'') + '" id="pcSectionToggle">' +
-      '<span>' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>' +
-        'PC<span class="pc-count">' + pcCount + '</span>' +
-      '</span>' +
-      '<svg class="pc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>' +
-    '</button>';
-    html += '<div class="pc-section-body" id="pcSectionBody" style="display:' + (pcSectionExpanded?'block':'none') + ';">';
-    pcCats.forEach(function(cat){
-      html += categoryBlockHtml(cat, byCat[cat.id] || []);
-    });
-    html += '</div>';
-
-    otherCats.forEach(function(cat){
-      html += categoryBlockHtml(cat, byCat[cat.id] || []);
-    });
-
-    html += '<div class="add-custom-card" id="addCustomCatBtn">' +
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
-      'Nouvelle catégorie</div>';
-    return html;
-  }
-
-  function cssUrl(u){
-    return String(u).replace(/'/g, "%27").replace(/"/g, "%22");
-  }
-
-  function cardHtml(it, scope){
-    scope = scope || 'flat';
-    var cat = catInfo(it.category);
-    var imgSrc = it.imageData || it.imageUrl || '';
-    var topHtml = imgSrc
-      ? '<div class="card-thumb-banner" style="background-image:url(\'' + cssUrl(imgSrc) + '\');">' +
-          '<div class="status-dot ' + (it.status==='owned'?'owned':'wish') + '"></div>' +
-        '</div>'
-      : '<div class="card-top">' +
-          '<div class="monogram" style="background:' + hexA(cat.color,0.16) + ';color:' + cat.color + ';">' + cat.mono + '</div>' +
-          '<div class="status-dot ' + (it.status==='owned'?'owned':'wish') + '"></div>' +
-        '</div>';
-    var groupTag = '';
-    if(it.groupId){
-      var g = state.groups.find(function(x){ return x.id === it.groupId; });
-      if(g) groupTag = '<div class="card-group-tag">' + escapeHtml(g.name) + '</div>';
-    }
-    var q = itemQty(it);
-    var qtyTag = q > 1 ? '<div class="card-qty-tag">×' + q + '</div>' : '';
-    var tagsHtml = (groupTag || qtyTag) ? ('<div class="card-tags">' + groupTag + qtyTag + '</div>') : '';
-    var delta = '';
-    if(state.showSavings !== false && it.history && it.history.length){
-      var prev = it.history[it.history.length-1].price;
-      var diff = (Number(it.price)||0) - prev;
-      if(Math.abs(diff) > 0.001){
-        delta = '<div class="card-delta ' + (diff>0?'up':'down') + '">' + (diff>0?'+':'') + euro(diff) + '</div>';
-      }
-    }
-    var total = itemTotal(it);
-    var purchaseTotal = itemPurchaseTotal(it);
-    var savings = '';
-    if(state.showSavings !== false && purchaseTotal != null){
-      var save = total - purchaseTotal;
-      if(Math.abs(save) > 0.001){
-        savings = '<div class="card-savings ' + (save>0?'pos':'neg') + '">' +
-          (save>0 ? 'Économie ' + euro(save) : 'Payé ' + euro(Math.abs(save)) + ' de plus') + '</div>';
-      }
-    }
-    var unitPriceLine = q > 1 ? '<div class="card-unit-price">' + euro(it.price) + ' / unité</div>' : '';
-    var extraHtml = (unitPriceLine || savings) ? ('<div class="card-extra">' + unitPriceLine + savings + '</div>') : '';
-    return '<div class="card" data-id="' + it.id + '" data-scope="' + scope + '">' +
-      '<button class="drag-handle" title="Réorganiser" type="button">' + dragHandleSvg() + '</button>' +
-      topHtml +
-      '<div class="card-cat">' + cat.label + (it.brand ? ' · ' + escapeHtml(it.brand) : '') + '</div>' +
-      '<div class="card-name">' + escapeHtml(it.name || 'Sans nom') + '</div>' +
-      tagsHtml +
-      extraHtml +
-      '<div class="card-bottom">' +
-        '<div class="card-price">' + euro(total) + '</div>' +
-        delta +
-      '</div>' +
-    '</div>';
-  }
-
-  function hexA(hex, alpha){
-    var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
-  }
-
-  function escapeHtml(s){
-    return String(s).replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-
-  function attachGridEvents(){
-    document.querySelectorAll('.card:not(.group-card)').forEach(function(el){
-      el.addEventListener('click', function(){ openModal(el.getAttribute('data-id')); });
-    });
-    document.querySelectorAll('[data-add-cat]').forEach(function(el){
-      el.addEventListener('click', function(){ openModal(null, el.getAttribute('data-add-cat')); });
-    });
-    document.querySelectorAll('[data-add-group]').forEach(function(el){
-      el.addEventListener('click', function(){ openModal(null, null, el.getAttribute('data-add-group')); });
-    });
-    document.querySelectorAll('[data-group-edit]').forEach(function(el){
-      el.addEventListener('click', function(e){ e.stopPropagation(); editGroup(el.getAttribute('data-group-edit')); });
-    });
-    document.querySelectorAll('[data-group-toggle]').forEach(function(el){
-      el.addEventListener('click', function(){
-        var id = el.getAttribute('data-group-toggle');
-        expandedGroups[id] = !expandedGroups[id];
-        renderContent();
-      });
-    });
-    var addCustom = document.getElementById('addCustomCatBtn');
-    if(addCustom){ addCustom.addEventListener('click', addCustomCategory); }
-    var pcToggle = document.getElementById('pcSectionToggle');
-    if(pcToggle){
-      pcToggle.addEventListener('click', function(){
-        pcSectionExpanded = !pcSectionExpanded;
-        renderContent();
-      });
-    }
-    document.querySelectorAll('[data-cat-toggle]').forEach(function(el){
-      el.addEventListener('click', function(){
-        var id = el.getAttribute('data-cat-toggle');
-        collapsedCategories[id] = !collapsedCategories[id];
-        renderContent();
-      });
-    });
-
-  }
-
-  function addCustomCategory(){
-    var label = prompt("Nom de la nouvelle catégorie :");
-    if(!label) return;
-    var mono = label.slice(0,3).toUpperCase();
-    var id = 'custom_' + uid();
-    state.customCategories.push({ id:id, label:label, mono:mono });
-    saveState();
-    render();
-    setTimeout(function(){ openModal(null, id); }, 50);
-  }
-
-  function trashIconSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
-  }
-
-  function renameIconSvg(){
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
-  }
-
-  function renderSettingsCatList(){
-    var itemsByCat = {};
-    state.items.forEach(function(it){ itemsByCat[it.category] = (itemsByCat[it.category]||0) + 1; });
-    var list = allCategories();
-    document.getElementById('settingsCatList').innerHTML = list.map(function(cat){
-      var count = itemsByCat[cat.id] || 0;
-      var disabled = count > 0;
-      return '<div class="settings-cat-row" data-cat-id="' + cat.id + '">' +
-        '<div class="settings-cat-info">' +
-          '<span class="settings-drag-handle" title="Réorganiser">' + dragHandleSvg() + '</span>' +
-          '<span class="settings-cat-mono" style="background:' + hexA(cat.color,0.16) + ';color:' + cat.color + ';">' + escapeHtml(cat.mono) + '</span>' +
-          '<span class="settings-cat-label">' + escapeHtml(cat.label) + '</span>' +
-          '<span class="settings-cat-count">' + count + (count>1?' composants':' composant') + '</span>' +
-        '</div>' +
-        '<div class="settings-cat-actions">' +
-          '<button class="settings-cat-rename" data-rename-cat="' + cat.id + '" title="Renommer la catégorie">' +
-            renameIconSvg() +
-          '</button>' +
-          '<button class="settings-cat-delete" data-del-cat="' + cat.id + '"' + (disabled?' disabled':'') +
-            ' title="' + (disabled ? 'Vide la catégorie avant de la supprimer' : 'Supprimer la catégorie') + '">' +
-            trashIconSvg() +
-          '</button>' +
-        '</div>' +
-      '</div>';
-    }).join('');
-    document.querySelectorAll('#settingsCatList [data-del-cat]:not([disabled])').forEach(function(el){
-      el.addEventListener('click', function(){ deleteCategory(el.getAttribute('data-del-cat')); });
-    });
-    document.querySelectorAll('#settingsCatList [data-rename-cat]').forEach(function(el){
-      el.addEventListener('click', function(){ renameCategory(el.getAttribute('data-rename-cat')); });
-    });
-  }
-
-  function renameCategory(id){
-    var cat = catInfo(id);
-    var newLabel = prompt("Nouveau nom de la catégorie :", cat.label);
-    if(newLabel === null) return;
-    newLabel = newLabel.trim();
-    if(!newLabel || newLabel === cat.label) return;
-    var wasCustom = state.customCategories.some(function(c){ return c.id === id; });
-    if(wasCustom){
-      state.customCategories = state.customCategories.map(function(c){
-        if(c.id !== id) return c;
-        return { id:c.id, label:newLabel, mono:c.mono };
-      });
-    } else {
-      if(!state.categoryOverrides) state.categoryOverrides = {};
-      var existing = state.categoryOverrides[id] || {};
-      state.categoryOverrides[id] = { label:newLabel, mono: existing.mono };
-    }
-    saveState();
-    renderSettingsCatList();
-    render();
-    showToast('Catégorie renommée');
-  }
-
-  function deleteCategory(id){
-    var cat = catInfo(id);
-    if(!confirm('Supprimer la catégorie "' + cat.label + '" ?')) return;
-    var wasCustom = state.customCategories.some(function(c){ return c.id === id; });
-    if(wasCustom){
-      state.customCategories = state.customCategories.filter(function(c){ return c.id !== id; });
-    } else {
-      if(!state.hiddenCategories) state.hiddenCategories = [];
-      if(state.hiddenCategories.indexOf(id) === -1) state.hiddenCategories.push(id);
-    }
-    saveState();
-    renderSettingsCatList();
-    render();
-    showToast('Catégorie supprimée');
-  }
-
-  // ---------- liquid-glass header : n'active le flou que lorsqu'il y a du contenu défilé dessous ----------
-  var stickyHeaderEl = document.getElementById('stickyHeader');
-  function updateStickyHeaderGlass(){
-    var y = window.scrollY || document.documentElement.scrollTop || 0;
-    stickyHeaderEl.classList.toggle('scrolled', y > 4);
-  }
-  window.addEventListener('scroll', updateStickyHeaderGlass, { passive: true });
-  updateStickyHeaderGlass();
-
-  // ---------- recherche compacte sur mobile (bouton qui se déplie) ----------
-  var searchWrapEl = document.getElementById('searchWrap');
-  var searchInputEl = document.getElementById('searchInput');
-  searchWrapEl.addEventListener('click', function(e){
-    if(!searchWrapEl.classList.contains('expanded')){
-      searchWrapEl.classList.add('expanded');
-      setTimeout(function(){ searchInputEl.focus(); }, 50);
-    }
-  });
-  document.addEventListener('click', function(e){
-    if(!searchWrapEl.classList.contains('expanded')) return;
-    if(searchWrapEl.contains(e.target)) return;
-    if(!searchInputEl.value) searchWrapEl.classList.remove('expanded');
-  });
-
-  // ---------- menu "plus d'actions" (mobile uniquement) : relaie vers les vrais boutons ----------
-  var mobileMoreBtn = document.getElementById('mobileMoreBtn');
-  var mobileMoreMenu = document.getElementById('mobileMoreMenu');
-  function closeMobileMoreMenu(){
-    mobileMoreMenu.classList.remove('show');
-    mobileMoreBtn.classList.remove('active');
-  }
-  mobileMoreBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    var isOpen = mobileMoreMenu.classList.contains('show');
-    mobileMoreMenu.classList.toggle('show', !isOpen);
-    mobileMoreBtn.classList.toggle('active', !isOpen);
-  });
-  mobileMoreMenu.querySelectorAll('[data-relay]').forEach(function(item){
-    item.addEventListener('click', function(e){
-      e.stopPropagation();
-      closeMobileMoreMenu();
-      var targetId = item.getAttribute('data-relay');
-      var target = document.getElementById(targetId);
-      if(target) target.click();
-    });
-  });
-  document.addEventListener('click', function(e){
-    if(!mobileMoreMenu.classList.contains('show')) return;
-    if(mobileMoreMenu.contains(e.target) || mobileMoreBtn.contains(e.target)) return;
-    closeMobileMoreMenu();
-  });
-
-  var settingsOverlay = document.getElementById('settingsOverlay');
-  document.getElementById('settingsBtn').addEventListener('click', function(){
-    renderSettingsCatList();
-    updateStorageUsage();
-    updateSavingsToggleUI();
-    refreshSyncSettingsUI();
-    settingsOverlay.classList.add('show');
-  });
-  document.getElementById('closeSettingsModal').addEventListener('click', function(){
-    settingsOverlay.classList.remove('show');
-  });
-  settingsOverlay.addEventListener('click', function(e){ if(e.target === settingsOverlay) settingsOverlay.classList.remove('show'); });
-
-  function updateSavingsToggleUI(){
-    var btn = document.getElementById('toggleSavingsBtn');
-    if(!btn) return;
-    var on = state.showSavings !== false;
-    btn.classList.toggle('active', on);
-    btn.setAttribute('aria-checked', on ? 'true' : 'false');
-  }
-  var toggleSavingsBtn = document.getElementById('toggleSavingsBtn');
-  if(toggleSavingsBtn){
-    toggleSavingsBtn.addEventListener('click', function(){
-      state.showSavings = state.showSavings === false ? true : false;
-      saveState();
-      updateSavingsToggleUI();
-      render();
-    });
-  }
-
-  // ---------- modal ----------
-  var overlay = document.getElementById('overlay');
-  var selectedCategory = null;
-  var selectedStatus = 'wish';
-
-  function buildCatPicker(){
-    var wrap = document.getElementById('catPicker');
-    wrap.innerHTML = allCategories().map(function(c){
-      return '<div class="cat-chip" data-cat="' + c.id + '">' + c.label + '</div>';
-    }).join('');
-    wrap.querySelectorAll('.cat-chip').forEach(function(el){
-      el.addEventListener('click', function(){
-        selectedCategory = el.getAttribute('data-cat');
-        refreshCatPicker();
-      });
-    });
-  }
-  function refreshCatPicker(){
-    document.querySelectorAll('.cat-chip').forEach(function(el){
-      el.classList.toggle('active', el.getAttribute('data-cat') === selectedCategory);
-    });
-  }
-
-  function showImagePreview(src){
-    document.getElementById('imagePreviewWrap').style.display = 'block';
-    document.getElementById('imagePreview').src = src;
-  }
-  function hideImagePreview(){
-    document.getElementById('imagePreviewWrap').style.display = 'none';
-    document.getElementById('imagePreview').src = '';
-  }
-
-  // Redimensionne + recompresse une image (data URL) pour limiter son poids en stockage local.
-  function compressDataUrl(dataUrl, maxDim, quality){
-    maxDim = maxDim || 480; quality = quality || 0.72;
-    return new Promise(function(resolve){
-      var img = new Image();
-      img.onload = function(){
-        var w = img.naturalWidth, h = img.naturalHeight;
-        if(!w || !h){ resolve(dataUrl); return; }
-        var scale = Math.min(1, maxDim / Math.max(w, h));
-        var cw = Math.max(1, Math.round(w * scale));
-        var ch = Math.max(1, Math.round(h * scale));
-        var canvas = document.createElement('canvas');
-        canvas.width = cw; canvas.height = ch;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, cw, ch);
-        try{
-          var out = canvas.toDataURL('image/jpeg', quality);
-          // Ne garder la version compressée que si elle est vraiment plus légère.
-          resolve(out.length < dataUrl.length ? out : dataUrl);
-        }catch(e){ resolve(dataUrl); }
-      };
-      img.onerror = function(){ resolve(dataUrl); };
-      img.src = dataUrl;
-    });
-  }
-
-  function attemptDownloadImage(url){
-    return fetch(url, { mode:'cors' })
-      .then(function(res){
-        if(!res.ok) throw new Error('fetch failed');
-        return res.blob();
-      })
-      .then(function(blob){
-        if(!blob.type || blob.type.indexOf('image') !== 0) throw new Error('not an image');
-        if(blob.size > 8*1024*1024) throw new Error('too large');
-        return new Promise(function(resolve, reject){
-          var reader = new FileReader();
-          reader.onload = function(){ resolve(reader.result); };
-          reader.onerror = function(){ reject(new Error('read failed')); };
-          reader.readAsDataURL(blob);
-        });
-      })
-      .then(function(dataUrl){ return compressDataUrl(dataUrl, 480, 0.72); });
-  }
-
-  document.getElementById('fImageUrl').addEventListener('input', function(){
-    if(this.value.trim() !== originalImageUrl){ pendingImageData = null; }
-  });
-  document.getElementById('fImageUrl').addEventListener('blur', function(){
-    var url = this.value.trim();
-    if(url){ showImagePreview(pendingImageData || url); } else { hideImagePreview(); }
-  });
-
-  document.getElementById('fetchImageBtn').addEventListener('click', function(){
-    var url = document.getElementById('fImageUrl').value.trim();
-    if(!url) return;
-    var btn = this;
-    var original = btn.textContent;
-    btn.textContent = '…';
-    btn.disabled = true;
-    attemptDownloadImage(url).then(function(dataUrl){
-      pendingImageData = dataUrl;
-      showImagePreview(dataUrl);
-      showToast('Image enregistrée en local');
-    }).catch(function(){
-      pendingImageData = null;
-      showImagePreview(url);
-      showToast('Image non téléchargeable ici — le lien direct sera utilisé');
-    }).finally(function(){
-      btn.textContent = original;
-      btn.disabled = false;
-    });
-  });
-
-  function buildGroupSelect(selected){
-    var sel = document.getElementById('fGroup');
-    var html = '<option value="">Aucun groupe</option>';
-    state.groups.forEach(function(g){
-      html += '<option value="' + g.id + '"' + (g.id===selected?' selected':'') + '>' + escapeHtml(g.name) + '</option>';
-    });
-    html += '<option value="__new__">+ Nouveau groupe…</option>';
-    sel.innerHTML = html;
-    sel.value = selected || '';
-  }
-
-  document.getElementById('fGroup').addEventListener('change', function(e){
-    if(e.target.value === '__new__'){
-      var name = prompt('Nom du groupe (ex. "PC principal") :');
-      if(name){
-        var g = { id:'grp_'+uid(), name:name, createdAt:Date.now() };
-        state.groups.push(g);
-        saveState();
-        buildGroupSelect(g.id);
-      } else {
-        buildGroupSelect('');
-      }
-    }
-  });
-
-  function openModal(id, presetCategory, presetGroup){
-    editingId = id;
-    var item = id ? state.items.find(function(it){ return it.id === id; }) : null;
-
-    buildCatPicker();
-    selectedCategory = item ? item.category : (presetCategory || allCategories()[0].id);
-    refreshCatPicker();
-    buildGroupSelect(item ? item.groupId : (presetGroup || ''));
-
-    document.getElementById('modalTitle').textContent = item ? 'Modifier le composant' : 'Ajouter un composant';
-    document.getElementById('fName').value = item ? item.name : '';
-    document.getElementById('fBrand').value = item ? item.brand : '';
-    document.getElementById('fQuantity').value = item && item.quantity ? item.quantity : 1;
-    document.getElementById('fPrice').value = item ? item.price : '';
-    document.getElementById('fPurchasePrice').value = (item && item.purchasePrice!=null) ? item.purchasePrice : '';
-    document.getElementById('fUrl').value = item ? (item.url||'') : '';
-    document.getElementById('fNote').value = item ? (item.note||'') : '';
-
-    document.getElementById('fImageUrl').value = item ? (item.imageUrl||'') : '';
-    originalImageUrl = item ? (item.imageUrl||'') : '';
-    pendingImageData = item ? (item.imageData||null) : null;
-    if(item && (item.imageData || item.imageUrl)){ showImagePreview(item.imageData || item.imageUrl); }
-    else { hideImagePreview(); }
-    selectedStatus = item ? item.status : 'wish';
-    refreshStatusToggle();
-
-    var histField = document.getElementById('historyField');
-    var histBox = document.getElementById('historyBox');
-    if(item && item.history && item.history.length){
-      histField.style.display = 'block';
-      histBox.innerHTML = item.history.slice().reverse().map(function(h){
-        return '<div class="history-item"><span class="history-price">' + euro(h.price) + '</span><span class="history-date">' + h.date + '</span></div>';
-      }).join('');
-    } else if (item) {
-      histField.style.display = 'block';
-      histBox.innerHTML = '<div class="history-empty">Pas encore d\'historique — modifie le prix pour commencer le suivi.</div>';
-    } else {
-      histField.style.display = 'none';
-    }
-
-    document.getElementById('deleteBtn').style.display = item ? 'flex' : 'none';
-
-    overlay.classList.add('show');
-    setTimeout(function(){ document.getElementById('fName').focus(); }, 300);
-  }
-
-  function refreshStatusToggle(){
-    document.querySelectorAll('#statusToggle button').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-status') === selectedStatus);
-    });
-  }
-
-  document.getElementById('statusToggle').addEventListener('click', function(e){
-    var btn = e.target.closest('button');
-    if(!btn) return;
-    selectedStatus = btn.getAttribute('data-status');
-    refreshStatusToggle();
-  });
-
-  function closeModal(){
-    overlay.classList.remove('show');
-    editingId = null;
-  }
-  document.getElementById('closeModal').addEventListener('click', closeModal);
-  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && overlay.classList.contains('show')) closeModal(); });
-
-  document.getElementById('saveBtn').addEventListener('click', function(){
-    var name = document.getElementById('fName').value.trim();
-    if(!name){ document.getElementById('fName').focus(); return; }
-    var brand = document.getElementById('fBrand').value.trim();
-    var quantity = Math.max(1, parseInt(document.getElementById('fQuantity').value, 10) || 1);
-    var price = parseFloat(document.getElementById('fPrice').value) || 0;
-    var purchasePriceRaw = document.getElementById('fPurchasePrice').value.trim();
-    var purchasePrice = purchasePriceRaw === '' ? null : (parseFloat(purchasePriceRaw) || 0);
-    var url = document.getElementById('fUrl').value.trim();
-    var note = document.getElementById('fNote').value.trim();
-    var groupVal = document.getElementById('fGroup').value;
-    if(groupVal === '__new__') groupVal = '';
-    var imgUrl = document.getElementById('fImageUrl').value.trim();
-    var imgData = pendingImageData || null;
-
-    if(editingId){
-      var item = state.items.find(function(it){ return it.id === editingId; });
-      if(item.price !== price){
-        item.history = item.history || [];
-        item.history.push({ price: item.price, date: todayStr() });
-      }
-      item.name = name; item.brand = brand; item.quantity = quantity; item.price = price; item.purchasePrice = purchasePrice; item.url = url;
-      item.note = note; item.status = selectedStatus; item.category = selectedCategory;
-      item.groupId = groupVal || null;
-      item.imageUrl = imgUrl; item.imageData = imgData;
-      item.updatedAt = Date.now();
-      showToast('Composant mis à jour');
-    } else {
-      state.items.push({
-        id: uid(), category: selectedCategory, name: name, brand: brand, quantity: quantity, price: price, purchasePrice: purchasePrice,
-        url: url, note: note, status: selectedStatus, groupId: groupVal || null,
-        imageUrl: imgUrl, imageData: imgData, order: state.items.length,
-        history: [], updatedAt: Date.now(), createdAt: Date.now()
-      });
-      showToast('Composant ajouté');
-    }
-    saveState();
-    closeModal();
-    render();
-  });
-
-  document.getElementById('deleteBtn').addEventListener('click', function(){
-    if(!editingId) return;
-    if(!confirm('Supprimer ce composant ?')) return;
-    state.items = state.items.filter(function(it){ return it.id !== editingId; });
-    saveState();
-    closeModal();
-    render();
-    showToast('Composant supprimé');
-  });
-
-  document.getElementById('amazonSearchBtn').addEventListener('click', function(){
-    var url = document.getElementById('fUrl').value.trim();
-    if(url){
-      window.open(url, '_blank');
-      return;
-    }
-    var name = document.getElementById('fName').value.trim() || document.getElementById('fBrand').value.trim();
-    if(!name){ document.getElementById('fName').focus(); return; }
-    window.open('https://www.amazon.fr/s?k=' + encodeURIComponent(name), '_blank');
-  });
-
-  // ---------- setup name (fixe, non modifiable) ----------
-  document.getElementById('setupName').textContent = APP_NAME;
-
-  // ---------- bilan export (image / PDF) ----------
-  function catBreakdown(){
-    var totals = {};
-    state.items.forEach(function(it){
-      var cid = it.category;
-      if(!totals[cid]) totals[cid] = { total:0, count:0 };
-      totals[cid].total += itemTotal(it);
-      totals[cid].count += 1;
-    });
-    return allCategories().map(function(c){
-      var t = totals[c.id];
-      if(!t) return null;
-      return { label:c.label, mono:c.mono, color:c.color, total:t.total, count:t.count };
-    }).filter(Boolean).sort(function(a,b){ return b.total - a.total; });
-  }
-
-  function buildExportCard(){
-    var rows = catBreakdown();
-    var rowsHtml = rows.length ? rows.map(function(r){
-      return '<div class="export-card-row">' +
-        '<div class="cat-name">' +
-          '<span class="cat-mono" style="background:' + hexA(r.color,0.16) + ';color:' + r.color + ';">' + escapeHtml(r.mono) + '</span>' +
-          escapeHtml(r.label) +
-        '</div>' +
-        '<div class="cat-value">' + euro(r.total) + '<span style="color:var(--text-tertiary); font-weight:500;"> · ' + r.count + (r.count>1?' composants':' composant') + '</span></div>' +
-      '</div>';
-    }).join('') : '<div style="font-size:13px; color:var(--text-tertiary); text-align:center; padding:14px 0;">Aucun composant enregistré</div>';
-
-    document.getElementById('exportCard').innerHTML =
-      '<div class="export-card">' +
-        '<div class="export-card-header">' +
-          '<div class="export-card-logo"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M10 2v3"/><path d="M14 2v3"/><path d="M10 19v3"/><path d="M14 19v3"/><path d="M2 10h3"/><path d="M2 14h3"/><path d="M19 10h3"/><path d="M19 14h3"/></svg></div>' +
-          '<div>' +
-            '<div class="export-card-title">' + escapeHtml(APP_NAME) + '</div>' +
-            '<div class="export-card-date">Bilan généré le ' + todayStr() + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="export-card-stats">' +
-          '<div class="bilan-item"><div class="bilan-label">Valeur totale</div><div class="bilan-value">' + escapeHtml(document.getElementById('statTotal').textContent) + '</div></div>' +
-          '<div class="bilan-item"><div class="bilan-label">Possédé</div><div class="bilan-value green">' + escapeHtml(document.getElementById('statOwned').textContent) + '</div></div>' +
-          '<div class="bilan-item"><div class="bilan-label">Souhaité</div><div class="bilan-value amber">' + escapeHtml(document.getElementById('statWish').textContent) + '</div></div>' +
-          '<div class="bilan-item"><div class="bilan-label">Éléments</div><div class="bilan-value accent">' + escapeHtml(document.getElementById('statCount').textContent) + '</div></div>' +
-          '<div class="bilan-item"><div class="bilan-label">Économie</div><div class="bilan-value green">' + escapeHtml(document.getElementById('statSavings').textContent) + '</div></div>' +
-        '</div>' +
-        '<div class="export-card-breakdown-title">Détail par catégorie</div>' +
-        rowsHtml +
-        '<div class="export-card-footer">Généré avec ' + escapeHtml(APP_NAME) + ' · ' + todayStr() + '</div>' +
-      '</div>';
-  }
-
-  // ---------- téléchargement de fichiers (laisse choisir le dossier quand le navigateur le permet) ----------
-  function triggerClassicDownload(blob, filename){
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename;
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
-  }
-  function saveBlobSmart(blob, suggestedName, description, accept){
-    if(window.showSaveFilePicker){
-      return window.showSaveFilePicker({
-        suggestedName: suggestedName,
-        types: [{ description: description, accept: accept }]
-      }).then(function(handle){
-        return handle.createWritable().then(function(writable){
-          return writable.write(blob).then(function(){ return writable.close(); });
-        });
-      }).then(function(){ return true; }).catch(function(err){
-        if(err && err.name === 'AbortError') return false; // annulé par l'utilisateur
-        triggerClassicDownload(blob, suggestedName);
-        return true;
-      });
-    }
-    triggerClassicDownload(blob, suggestedName);
-    return Promise.resolve(true);
-  }
-
-  function renderExportToCanvas(){
-    buildExportCard();
-    var el = document.getElementById('exportCard');
-    var bg = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#000';
-    return html2canvas(el, { backgroundColor: bg, scale: 2, useCORS: true });
-  }
-
-  function exportBilanImage(){
-    if(typeof html2canvas === 'undefined'){ alert("Le module d'export n'a pas pu être chargé (vérifie ta connexion internet)."); return; }
-    var btn = document.getElementById('exportBilanImgBtn');
-    var original = btn.innerHTML;
-    btn.disabled = true; btn.textContent = 'Génération…';
-    renderExportToCanvas().then(function(canvas){
-      canvas.toBlob(function(blob){
-        saveBlobSmart(blob, 'bilan-' + APP_NAME.toLowerCase().replace(/\s+/g,'-') + '.png', 'Image PNG', {'image/png': ['.png']}).then(function(saved){
-          if(saved) showToast('Image exportée');
-          btn.disabled = false; btn.innerHTML = original;
-        });
-      });
-    }).catch(function(){
-      alert("L'export a échoué. Vérifie ta connexion internet et réessaie.");
-      btn.disabled = false; btn.innerHTML = original;
-    });
-  }
-
-  function exportBilanPdf(){
-    if(typeof html2canvas === 'undefined' || typeof window.jspdf === 'undefined'){ alert("Le module d'export n'a pas pu être chargé (vérifie ta connexion internet)."); return; }
-    var btn = document.getElementById('exportBilanPdfBtn');
-    var original = btn.innerHTML;
-    btn.disabled = true; btn.textContent = 'Génération…';
-    renderExportToCanvas().then(function(canvas){
-      var imgData = canvas.toDataURL('image/png');
-      var jsPDF = window.jspdf.jsPDF;
-      var pxToMm = 0.264583;
-      var wMm = (canvas.width / 2) * pxToMm;
-      var hMm = (canvas.height / 2) * pxToMm;
-      var pdf = new jsPDF({ orientation: wMm > hMm ? 'landscape' : 'portrait', unit: 'mm', format: [wMm, hMm] });
-      pdf.addImage(imgData, 'PNG', 0, 0, wMm, hMm);
-      var pdfBlob = pdf.output('blob');
-      saveBlobSmart(pdfBlob, 'bilan-' + APP_NAME.toLowerCase().replace(/\s+/g,'-') + '.pdf', 'Document PDF', {'application/pdf': ['.pdf']}).then(function(saved){
-        if(saved) showToast('PDF exporté');
-        btn.disabled = false; btn.innerHTML = original;
-      });
-    }).catch(function(){
-      alert("L'export a échoué. Vérifie ta connexion internet et réessaie.");
-      btn.disabled = false; btn.innerHTML = original;
-    });
-  }
-
-  var exportBilanImgBtn = document.getElementById('exportBilanImgBtn');
-  if(exportBilanImgBtn){ exportBilanImgBtn.addEventListener('click', function(e){ e.stopPropagation(); closeExportMenu(); exportBilanImage(); }); }
-  var exportBilanPdfBtn = document.getElementById('exportBilanPdfBtn');
-  if(exportBilanPdfBtn){ exportBilanPdfBtn.addEventListener('click', function(e){ e.stopPropagation(); closeExportMenu(); exportBilanPdf(); }); }
-
-  // ---------- export report menu (image / PDF) ----------
-  var exportReportBtn = document.getElementById('exportReportBtn');
-  var exportMenu = document.getElementById('exportMenu');
-  function closeExportMenu(){
-    exportMenu.classList.remove('show');
-    exportReportBtn.classList.remove('active');
-  }
-  exportReportBtn.addEventListener('click', function(e){
-    e.stopPropagation();
-    var isOpen = exportMenu.classList.contains('show');
-    exportMenu.classList.toggle('show', !isOpen);
-    exportReportBtn.classList.toggle('active', !isOpen);
-  });
-  document.addEventListener('click', function(e){
-    if(!exportMenu.classList.contains('show')) return;
-    if(exportMenu.contains(e.target) || exportReportBtn.contains(e.target)) return;
-    closeExportMenu();
-  });
-
-  // ---------- bilan panel toggle ----------
-  var bilanToggle = document.getElementById('bilanToggle');
-  var bilanBox = document.getElementById('bilanBox');
-  bilanToggle.addEventListener('click', function(e){
-    e.stopPropagation();
-    var isOpen = bilanBox.style.display !== 'none';
-    bilanBox.style.display = isOpen ? 'none' : 'flex';
-    bilanToggle.classList.toggle('active', !isOpen);
-    bilanToggle.title = isOpen ? 'Afficher le bilan' : 'Masquer le bilan';
-  });
-  document.addEventListener('click', function(e){
-    if(bilanBox.style.display === 'none') return;
-    if(bilanBox.contains(e.target) || bilanToggle.contains(e.target)) return;
-    bilanBox.style.display = 'none';
-    bilanToggle.classList.remove('active');
-    bilanToggle.title = 'Afficher le bilan';
-  });
-
-  // ---------- controls ----------
-  document.getElementById('searchInput').addEventListener('input', function(e){
-    searchQuery = e.target.value; renderContent();
-  });
-  document.getElementById('filterSeg').addEventListener('click', function(e){
-    var btn = e.target.closest('button'); if(!btn) return;
-    currentFilter = btn.getAttribute('data-filter');
-    document.querySelectorAll('#filterSeg button').forEach(function(b){ b.classList.toggle('active', b===btn); });
-    renderContent();
-  });
-  document.getElementById('sortSelect').addEventListener('change', function(e){
-    currentSort = e.target.value; renderContent();
-  });
-
-  // ---------- liquid-glass sort dropdown ----------
-  var sortDropdownWrap = document.getElementById('sortDropdownWrap');
-  var sortDropdownTrigger = document.getElementById('sortDropdownTrigger');
-  var sortDropdownPanel = document.getElementById('sortDropdownPanel');
-  var sortDropdownLabel = document.getElementById('sortDropdownLabel');
-  var sortSelectHidden = document.getElementById('sortSelect');
-  function closeSortDropdown(){
-    sortDropdownPanel.classList.remove('show');
-    sortDropdownTrigger.classList.remove('active');
-  }
-  sortDropdownTrigger.addEventListener('click', function(e){
-    e.stopPropagation();
-    var isOpen = sortDropdownPanel.classList.contains('show');
-    closeSortDropdown();
-    if(!isOpen){
-      sortDropdownPanel.classList.add('show');
-      sortDropdownTrigger.classList.add('active');
-    }
-  });
-  sortDropdownPanel.querySelectorAll('.dropdown-option').forEach(function(opt){
-    opt.addEventListener('click', function(e){
-      e.stopPropagation();
-      var val = opt.getAttribute('data-value');
-      sortSelectHidden.value = val;
-      sortDropdownLabel.textContent = opt.textContent;
-      sortDropdownPanel.querySelectorAll('.dropdown-option').forEach(function(o){ o.classList.remove('active'); });
-      opt.classList.add('active');
-      closeSortDropdown();
-      sortSelectHidden.dispatchEvent(new Event('change'));
-    });
-  });
-  document.addEventListener('click', function(e){
-    if(!sortDropdownPanel.classList.contains('show')) return;
-    if(sortDropdownWrap.contains(e.target)) return;
-    closeSortDropdown();
-  });
-
-  function refreshNewGroupBtn(){
-    document.getElementById('newGroupTopBtn').classList.toggle('show', currentView === 'groups');
-  }
-  document.getElementById('newGroupTopBtn').addEventListener('click', addGroup);
-
-  document.getElementById('viewSeg').addEventListener('click', function(e){
-    var btn = e.target.closest('button'); if(!btn) return;
-    currentView = btn.getAttribute('data-view');
-    document.querySelectorAll('#viewSeg button').forEach(function(b){ b.classList.toggle('active', b===btn); });
-    refreshNewGroupBtn();
-    renderContent();
-  });
-  refreshNewGroupBtn();
-
-  // ---------- export / import ----------
-  // ---------- sauvegarde cloud : UI ----------
-  function doAuth(mode){
-    var baseUrl = normalizeRtdbUrl(document.getElementById('syncDbUrl').value);
-    var apiKey = document.getElementById('syncApiKey').value.replace(/["'\s]/g, '');
-    var email = document.getElementById('syncEmail').value.trim();
-    var password = document.getElementById('syncPassword').value;
-    if(!baseUrl){ alert("URL invalide. Colle l'URL de ta Realtime Database, du type https://ton-projet-default-rtdb.europe-west1.firebasedatabase.app"); return; }
-    if(!apiKey){ alert("Colle la clé API Web de ton projet Firebase (Paramètres du projet → Général)."); return; }
-    if(!email || !password){ alert('Saisis ton e-mail et ton mot de passe.'); return; }
-    if(typeof EventSource === 'undefined'){ alert("Ton navigateur ne supporte pas la synchronisation en temps réel."); return; }
-
-    var btnIn = document.getElementById('syncSignInBtn');
-    var btnUp = document.getElementById('syncSignUpBtn');
-    btnIn.disabled = true; btnUp.disabled = true;
-    updateSyncStatusUI('connected');
-    authRequest(mode, apiKey, email, password).then(function(j){
-      var old = loadSyncConfig();
-      var sameAccount = old && old.uid === j.localId && old.baseUrl === baseUrl;
-      saveSyncConfig({
-        enabled: true, baseUrl: baseUrl, apiKey: apiKey,
-        email: j.email || email, uid: j.localId,
-        idToken: j.idToken, refreshToken: j.refreshToken,
-        expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000,
-        lastHash: sameAccount ? old.lastHash : undefined,
-        lastRemoteAt: sameAccount ? old.lastRemoteAt : undefined
-      });
-      document.getElementById('syncPassword').value = '';
-      refreshSyncSettingsUI();
-      startSync();
-    }).catch(function(err){
-      updateSyncStatusUI('error', null, friendlyErr(err));
-    }).then(function(){
-      btnIn.disabled = false; btnUp.disabled = false;
-    });
-  }
-  document.getElementById('syncSignInBtn').addEventListener('click', function(){ doAuth('signInWithPassword'); });
-  document.getElementById('syncSignUpBtn').addEventListener('click', function(){ doAuth('signUp'); });
-  document.getElementById('syncSignOutBtn').addEventListener('click', function(){
-    stopSync();
-    var cfg = loadSyncConfig() || {};
-    cfg.enabled = false;
-    delete cfg.idToken; delete cfg.refreshToken; delete cfg.expiresAt; delete cfg.uid;
-    delete cfg.lastHash; delete cfg.lastRemoteAt;
-    saveSyncConfig(cfg);
-    refreshSyncSettingsUI();
-    showToast('Déconnecté');
-  });
-  document.getElementById('syncNowBtn').addEventListener('click', function(){
-    if(!syncEnabled){ alert("Pas de connexion au cloud pour l'instant."); return; }
-    if(!syncReady){ syncPendingPush = true; showToast('En attente de la connexion…'); return; }
-    pushStateToSync(true);
-    showToast('Sauvegarde envoyée');
-  });
-  document.getElementById('syncRestoreBtn').addEventListener('click', restoreFromCloud);
-  initSyncFromConfig();
-
-  document.getElementById('exportBtn').addEventListener('click', function(){
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json' });
-    saveBlobSmart(blob, 'misetuptracker.json', 'Fichier JSON', {'application/json': ['.json']}).then(function(saved){
-      if(saved) showToast('Export terminé');
-    });
-  });
-
-  document.getElementById('importBtn').addEventListener('click', function(){
-    document.getElementById('fileInput').click();
-  });
-  document.getElementById('fileInput').addEventListener('change', function(e){
-    var file = e.target.files[0];
-    if(!file) return;
-    var reader = new FileReader();
-    reader.onload = function(ev){
-      try{
-        var data = JSON.parse(ev.target.result);
-        if(!data.items) throw new Error('format invalide');
-        if(!data.customCategories) data.customCategories = [];
-        if(!data.groups) data.groups = [];
-        if(!data.hiddenCategories) data.hiddenCategories = [];
-        if(!data.categoryOverrides) data.categoryOverrides = {};
-        if(data.showSavings === undefined) data.showSavings = true;
-        state = data;
-        saveState();
-        render();
-        showToast('Import réussi');
-      }catch(err){
-        alert('Fichier invalide.');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  });
-
-  // ---------- toast ----------
-  var toastTimer;
-  function showToast(msg){
-    var toast = document.getElementById('toast');
-    document.getElementById('toastMsg').textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
-  }
-
-  // ---------- drag & drop reordering ----------
-  function initDragAndDrop(){
-    var content = document.getElementById('content');
-
-    // Suppress the click-to-open-modal when the interaction started on a drag handle
-    content.addEventListener('click', function(e){
-      if(e.target.closest('.drag-handle')){ e.stopPropagation(); e.preventDefault(); }
-    }, true);
-
-    // ---- item cards (products) ----
-    var dragCard = null, cardPlaceholder = null, cardScope = null, cardOffX, cardOffY;
-
-    function cardsInScope(){
-      return Array.prototype.slice.call(content.querySelectorAll('.card[data-id]'))
-        .filter(function(el){ return el.getAttribute('data-scope') === cardScope; });
-    }
-
-    content.addEventListener('pointerdown', function(e){
-      if(currentSort !== 'cat') return;
-      var handle = e.target.closest('.drag-handle');
-      if(!handle) return;
-      var card = handle.closest('.card[data-id]');
-      if(!card) return;
-      e.preventDefault();
-
-      dragCard = card;
-      cardScope = card.getAttribute('data-scope');
-      var rect = card.getBoundingClientRect();
-      cardOffX = e.clientX - rect.left;
-      cardOffY = e.clientY - rect.top;
-
-      cardPlaceholder = document.createElement('div');
-      cardPlaceholder.className = 'card drag-placeholder';
-      cardPlaceholder.style.width = rect.width + 'px';
-      cardPlaceholder.style.height = rect.height + 'px';
-      card.parentNode.insertBefore(cardPlaceholder, card.nextSibling);
-
-      card.style.position = 'fixed';
-      card.style.left = rect.left + 'px';
-      card.style.top = rect.top + 'px';
-      card.style.width = rect.width + 'px';
-      card.style.zIndex = '1000';
-      card.style.pointerEvents = 'none';
-      card.classList.add('dragging-card');
-      document.body.appendChild(card);
-
-      document.addEventListener('pointermove', onCardMove);
-      document.addEventListener('pointerup', onCardUp);
-    });
-
-    function onCardMove(e){
-      if(!dragCard) return;
-      dragCard.style.left = (e.clientX - cardOffX) + 'px';
-      dragCard.style.top = (e.clientY - cardOffY) + 'px';
-
-      var candidates = cardsInScope().filter(function(el){ return el !== dragCard && el !== cardPlaceholder; });
-      var target = null, best = Infinity;
-      candidates.forEach(function(el){
-        var r = el.getBoundingClientRect();
-        var cx = r.left + r.width/2, cy = r.top + r.height/2;
-        var d = Math.hypot(e.clientX-cx, e.clientY-cy);
-        if(d < best){ best = d; target = el; }
-      });
-      if(target){
-        var r = target.getBoundingClientRect();
-        var insertBefore = (e.clientY < r.top + r.height/2) || (e.clientY < r.bottom && e.clientX < r.left + r.width/2);
-        if(insertBefore){ target.parentNode.insertBefore(cardPlaceholder, target); }
-        else{ target.parentNode.insertBefore(cardPlaceholder, target.nextSibling); }
-      }
-    }
-
-    function onCardUp(){
-      if(!dragCard) return;
-      document.removeEventListener('pointermove', onCardMove);
-      document.removeEventListener('pointerup', onCardUp);
-
-      cardPlaceholder.parentNode.insertBefore(dragCard, cardPlaceholder);
-      cardPlaceholder.parentNode.removeChild(cardPlaceholder);
-      dragCard.style.position = ''; dragCard.style.left = ''; dragCard.style.top = '';
-      dragCard.style.width = ''; dragCard.style.zIndex = ''; dragCard.style.pointerEvents = '';
-      dragCard.classList.remove('dragging-card');
-
-      var finalScope = cardScope;
-      var idsInOrder = Array.prototype.slice.call(content.querySelectorAll('.card[data-id]'))
-        .filter(function(el){ return el.getAttribute('data-scope') === finalScope; })
-        .map(function(el){ return el.getAttribute('data-id'); });
-      idsInOrder.forEach(function(id, idx){
-        var it = state.items.find(function(x){ return x.id === id; });
-        if(it) it.order = idx;
-      });
-      saveState();
-      dragCard = null; cardPlaceholder = null; cardScope = null;
-      render();
-    }
-
-    // ---- category settings list ----
-    var settingsList = document.getElementById('settingsCatList');
-    var dragRow = null, rowPlaceholder = null, rowOffY;
-
-    settingsList.addEventListener('pointerdown', function(e){
-      var handle = e.target.closest('.settings-drag-handle');
-      if(!handle) return;
-      var row = handle.closest('.settings-cat-row');
-      if(!row) return;
-      e.preventDefault();
-
-      dragRow = row;
-      var rect = row.getBoundingClientRect();
-      rowOffY = e.clientY - rect.top;
-
-      rowPlaceholder = document.createElement('div');
-      rowPlaceholder.className = 'settings-cat-row drag-placeholder';
-      rowPlaceholder.style.height = rect.height + 'px';
-      row.parentNode.insertBefore(rowPlaceholder, row.nextSibling);
-
-      row.style.position = 'fixed';
-      row.style.left = rect.left + 'px';
-      row.style.top = rect.top + 'px';
-      row.style.width = rect.width + 'px';
-      row.style.zIndex = '1000';
-      row.style.pointerEvents = 'none';
-      row.classList.add('dragging-row');
-      document.body.appendChild(row);
-
-      document.addEventListener('pointermove', onRowMove);
-      document.addEventListener('pointerup', onRowUp);
-    });
-
-    function onRowMove(e){
-      if(!dragRow) return;
-      dragRow.style.top = (e.clientY - rowOffY) + 'px';
-
-      var rows = Array.prototype.slice.call(settingsList.querySelectorAll('.settings-cat-row'))
-        .filter(function(el){ return el !== dragRow && el !== rowPlaceholder; });
-      var target = null;
-      for(var i=0;i<rows.length;i++){
-        var r = rows[i].getBoundingClientRect();
-        if(e.clientY < r.top + r.height/2){ target = rows[i]; break; }
-      }
-      if(target){ settingsList.insertBefore(rowPlaceholder, target); }
-      else{ settingsList.appendChild(rowPlaceholder); }
-    }
-
-    function onRowUp(){
-      if(!dragRow) return;
-      document.removeEventListener('pointermove', onRowMove);
-      document.removeEventListener('pointerup', onRowUp);
-
-      rowPlaceholder.parentNode.insertBefore(dragRow, rowPlaceholder);
-      rowPlaceholder.parentNode.removeChild(rowPlaceholder);
-      dragRow.style.position = ''; dragRow.style.left = ''; dragRow.style.top = '';
-      dragRow.style.width = ''; dragRow.style.zIndex = ''; dragRow.style.pointerEvents = '';
-      dragRow.classList.remove('dragging-row');
-
-      var idsInOrder = Array.prototype.slice.call(settingsList.querySelectorAll('.settings-cat-row[data-cat-id]'))
-        .map(function(el){ return el.getAttribute('data-cat-id'); });
-      state.categoryOrder = idsInOrder;
-      saveState();
-      dragRow = null; rowPlaceholder = null;
-      renderSettingsCatList();
-      render();
-    }
-  }
-
-  initDragAndDrop();
-  render();
-})();
-</script>
 </body>
 </html>
