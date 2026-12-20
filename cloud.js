@@ -212,6 +212,8 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
   function revision(value, empty) {
     if (!value) return 'ETag absent';
     if ((empty && value === 'null_etag') || /^"[\x21\x23-\x7e]+"$/.test(value)) return 'ETag valide';
+    // Firebase peut transmettre la révision comme un jeton Base64 non cité.
+    if (/^[A-Za-z0-9+/_-]{8,}={0,2}$/.test(value) && value !== 'null_etag') return 'ETag valide · non cité';
     return 'ETag invalide';
   }
 
@@ -404,7 +406,7 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
       return;
     }
     const tagStatus = revision(etag,remote===null);
-    if (tagStatus !== 'ETag valide') {
+    if (!tagStatus.startsWith('ETag valide')) {
       paintReport();
       throw new Error('Révision cloud indisponible (' + tagStatus + '). Envoi suspendu.');
     }

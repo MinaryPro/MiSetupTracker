@@ -1,4 +1,4 @@
-# MiSetupTracker 2.1
+# MiSetupTracker 2.1.1
 
 MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages. L’inventaire fonctionne localement. Un compte Firebase est facultatif pour retrouver les données sur plusieurs appareils.
 
