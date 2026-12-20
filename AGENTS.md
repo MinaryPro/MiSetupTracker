@@ -19,6 +19,6 @@ Application web personnelle en français, utilisable hors ligne. Dépôt MinaryP
 
 ## Livraison
 
-- Synchroniser les versions de index.html, du libellé appVersion, des paramètres de cache, de l’enregistrement du service worker dans app.js, de manifest.webmanifest et de sw.js. Vérifier la liste de précache. Mettre à jour README.md et CHANGELOG.md.
+- Synchroniser les versions de index.html, du libellé appVersion, des paramètres de cache, de manifest.webmanifest et de sw.js. Conserver l’URL stable de sw.js dans pwa.js pour les mises à jour. Vérifier la liste de précache et la migration. Mettre à jour README.md et CHANGELOG.md.
 - Communiquer au propriétaire les actions requises avant tout envoi. Travailler sur une branche dédiée et ouvrir une Pull Request décrivant les changements, les vérifications et les limites.
 - Ne pas fusionner dans main ni publier sans demande explicite du propriétaire. Conserver ses changements et les fichiers étrangers à la demande.

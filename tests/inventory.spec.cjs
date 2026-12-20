@@ -59,6 +59,7 @@ test('Composant complet, historique, annulation et suppression après rechargeme
   assert.equal((await state(p)).items.length, 1);
   p.once('dialog', d => d.accept());
   await p.click('#deleteBtn');
+  await p.locator('#overlay.show').waitFor({ state: 'detached' });
   await p.reload();
   assert.equal((await state(p)).items.length, 0);
 });

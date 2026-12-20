@@ -16,6 +16,7 @@
   const storage = createStorage(CATEGORIES);
   var state = storage.load();
   var editingId = null;
+  let editingOwner = null;
   var currentFilter = "all";
   var currentSort = "cat";
   var currentView = "groups";
@@ -865,6 +866,7 @@
     if(id && !item) return;
     if(!allCategories().length) return addCustomCategory(true);
     editingId = id;
+    editingOwner = storage.trash.owner();
     draftGroup = null;
     selectedCategory = item ? item.category : (presetCategory || allCategories()[0].id);
     buildCatPicker();
@@ -990,14 +992,111 @@
     showToast(isNew ? 'Composant ajouté' : 'Composant mis à jour');
   });
 
-  document.getElementById('deleteBtn').addEventListener('click', function(){
-    if(!editingId) return;
-    if(!confirm('Supprimer ce composant ?')) return;
-    state.items = state.items.filter(function(it){ return it.id !== editingId; });
-    if(!saveState()) return;
-    closeModal();
-    render();
-    showToast('Composant supprimé');
+  // La corbeille ne touche pas à la copie de secours utilisée par les imports.
+  const trashList = document.getElementById('trashList');
+  const trashStatus = document.getElementById('trashStatus');
+  const emptyTrash = document.getElementById('emptyTrashBtn');
+  let trashBusy = false, trashVersion = 0, trashTimer;
+  let trashRows = [], trashAccount = null;
+  storage.trash.clean().catch(() => { /* L’erreur sera signalée à l’ouverture des réglages. */ });
+
+  document.getElementById('deleteBtn').addEventListener('click', async function(){
+    if (!editingId || trashBusy || replacing) return;
+    if (!confirm('Placer ce composant dans la corbeille de cet appareil pendant 30 jours ?')) return;
+    const id = editingId;
+    trashBusy = this.disabled = true;
+    try {
+      state = await storage.trash.archive(editingOwner, id, () => editingId === id);
+      closeModal();
+      refreshSetup();
+      cloud.changed();
+      showToast('Composant placé dans la corbeille');
+    } catch (err) {
+      alert(err.message);
+    } finally { trashBusy = this.disabled = false; }
+  });
+
+  async function refreshTrash() {
+    // Changer de compte efface immédiatement les libellés de la session précédente.
+    const version = ++trashVersion;
+    clearTimeout(trashTimer);
+    trashAccount = storage.trash.owner();
+    trashRows = [];
+    trashList.replaceChildren();
+    trashStatus.textContent = '';
+    emptyTrash.hidden = true;
+    if (!settingsOverlay.classList.contains('show')) return;
+    try {
+      const rows = await storage.trash.list(trashAccount);
+      if (version !== trashVersion) return;
+      trashRows = rows;
+      trashStatus.textContent = rows.length ? rows.length + (rows.length === 1 ? ' composant' : ' composants') : 'Corbeille vide';
+      emptyTrash.hidden = !rows.length;
+      if (!rows.length) return;
+      const date = new Intl.DateTimeFormat('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+      trashList.innerHTML = rows.map(row => {
+        const name = escapeHtml(row.name);
+        return '<div class="trash-row"><div class="trash-info"><strong>' + name +
+          '</strong><small>Suppression le ' + date.format(row.expires) + '</small></div>' +
+          '<div class="trash-actions"><button type="button" class="ghost-btn" data-restore-trash="' + row.key +
+          '" aria-label="Restaurer ' + name + '">Restaurer</button>' +
+          '<button type="button" class="ghost-btn" data-purge-trash="' + row.key +
+          '" aria-label="Effacer définitivement ' + name + '">Effacer</button></div></div>';
+      }).join('');
+      const next = rows.reduce((time, row) => Math.min(time, row.expires), Date.now() + 86400000);
+      trashTimer = setTimeout(refreshTrash, Math.max(1, next - Date.now()));
+    } catch (err) {
+      if (version === trashVersion) trashStatus.textContent = err.message;
+    }
+  }
+
+  async function changeTrash(row, restore) {
+    if (trashBusy || replacing || !trashRows.length) return;
+    const account = trashAccount;
+    if (account !== storage.trash.owner()) return refreshTrash();
+    const collision = restore && state.items.some(it => it.id === row.id);
+    if (collision && !confirm('Cette fiche existe déjà. Restaurer une copie distincte sans modifier l’original ?')) return;
+    if (!restore && !confirm(row ? 'Effacer définitivement « ' + row.name + ' » ?' :
+      'Effacer définitivement tous les composants de cette corbeille ?')) return;
+    trashBusy = true;
+    const focusIndex = row ? trashRows.indexOf(row) : 0;
+    try {
+      if (restore) {
+        const result = await storage.trash.restore(account, row.key, collision ? uid() : null,
+          () => settingsOverlay.classList.contains('show'));
+        state = result.data;
+        const item = result.item;
+        if (item.groupId) expandedGroups[item.groupId] = true;
+        if (PC_CATEGORY_IDS.includes(item.category)) pcSectionExpanded = true;
+        delete collapsedCategories[item.category];
+        resetFilters();
+        refreshSetup();
+        cloud.changed();
+        showToast(result.ungrouped ? 'Composant restauré sans son ancien groupe' : 'Composant restauré');
+      } else {
+        await storage.trash.purge(account, row ? [row.key] : trashRows.map(entry => entry.key));
+        showToast(row ? 'Composant effacé' : 'Corbeille vidée');
+      }
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      trashBusy = false;
+      await refreshTrash();
+      if (settingsOverlay.classList.contains('show') && account === trashAccount) {
+        const buttons = trashList.querySelectorAll('[data-restore-trash]');
+        const target = buttons[Math.min(focusIndex, buttons.length - 1)] || document.getElementById('closeSettingsModal');
+        target.focus({preventScroll:true});
+      }
+    }
+  }
+
+  emptyTrash.addEventListener('click', () => changeTrash(null, false));
+  trashList.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    const key = Number(button.dataset.restoreTrash || button.dataset.purgeTrash);
+    const row = trashRows.find(entry => entry.key === key);
+    if (row) changeTrash(row, button.hasAttribute('data-restore-trash'));
   });
   document.getElementById('amazonSearchBtn').addEventListener('click', function(){
     var field = document.getElementById('fUrl');
@@ -1044,8 +1143,8 @@
     renderSettingsCatList();
     updateStorageUsage();
     updateSavingsToggleUI();
-    refreshSyncSettingsUI();
     settingsOverlay.classList.add('show');
+    refreshSyncSettingsUI();
   });
   document.getElementById('closeSettingsModal').addEventListener('click', function(){
     settingsOverlay.classList.remove('show');
@@ -1127,7 +1226,9 @@
     renderContent();
   });
   document.getElementById('sortSelect').addEventListener('change', function(e){
-    currentSort = e.target.value; renderContent();
+    currentSort = e.target.value;
+    setPreference('sort', currentSort);
+    renderContent();
   });
 
   // ---------- liquid-glass sort dropdown ----------
@@ -1175,9 +1276,26 @@
   document.getElementById('viewSeg').addEventListener('click', function(e){
     var btn = e.target.closest('button'); if(!btn) return;
     currentView = btn.getAttribute('data-view');
+    setPreference('view', currentView);
     document.querySelectorAll('#viewSeg button').forEach(function(b){ b.classList.toggle('active', b===btn); });
     refreshNewGroupBtn();
     renderContent();
+  });
+  // Les seules valeurs admises sont celles que proposent les boutons de cette version.
+  const savedSort = readPreference('sort');
+  const savedView = readPreference('view');
+  sortDropdownPanel.querySelectorAll('.dropdown-option').forEach(option => {
+    if (option.dataset.value === savedSort) {
+      sortSelectHidden.value = currentSort = savedSort;
+      sortDropdownLabel.textContent = option.textContent;
+    }
+  });
+  sortDropdownPanel.querySelectorAll('.dropdown-option').forEach(option => {
+    option.classList.toggle('active', option.dataset.value === currentSort);
+  });
+  if (savedView === 'category') currentView = savedView;
+  document.querySelectorAll('#viewSeg button').forEach(button => {
+    button.classList.toggle('active', button.dataset.view === currentView);
   });
   refreshNewGroupBtn();
 
@@ -1299,7 +1417,7 @@
   render();
 
   function editing() {
-    return Boolean(document.querySelector('#overlay.show,#groupOverlay.show,.drag-placeholder,.dragging-card,.dragging-row'));
+    return trashBusy || Boolean(document.querySelector('#overlay.show,#groupOverlay.show,.drag-placeholder,.dragging-card,.dragging-row'));
   }
 
   function refreshSetup() {
@@ -1313,7 +1431,7 @@
 
   function saveState() {
     try {
-      if (replacing) throw new Error('Remplacement en cours. Réessaie dans un instant.');
+      if (replacing || trashBusy) throw new Error('Enregistrement en cours. Réessaie dans un instant.');
       storage.commit(state);
     }
     catch (err) {
@@ -1330,7 +1448,7 @@
   // Tout remplacement est précédé d’une copie récupérable, y compris une restauration.
   let replacing = false;
   async function replace(data, push = true, canCommit = () => !editing()) {
-    if (replacing || !canCommit()) throw new Error('Une opération est déjà en cours. Réessaie.');
+    if (replacing || trashBusy || !canCommit()) throw new Error('Une opération est déjà en cours. Réessaie.');
     replacing = true;
     try {
       await storage.replace(data, canCommit);
@@ -1341,7 +1459,7 @@
     } finally { replacing = false; }
   }
 
-  const cloud = createCloud({storage, replace, editing, showToast});
+  const cloud = createCloud({storage, replace, editing, showToast, onAccountChange:refreshTrash});
   const files = setupFiles({storage, replace, showToast, compressDataUrl});
   setupReports({getItems:() => state.items, showSavings:() => state.showSavings,
     allCategories, itemQty, itemTotal, setupStats, euro, todayStr, closeExportMenu,
@@ -1360,11 +1478,7 @@
     refreshSetup();
   });
 
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('./sw.js?v=2.0.1').catch(() => {
-      if (navigator.onLine) console.warn('Le mode hors ligne est indisponible.');
-    });
-  }
+  initPWA({editing, showToast});
 
   // Les préférences de présentation restent sur cet appareil, hors de la sauvegarde.
   function readPreference(key) {

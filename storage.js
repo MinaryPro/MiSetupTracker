@@ -164,6 +164,165 @@ function createStorage(categories) {
     }
   }
 
-  return { load, commit, normalize, current, replace, previous: () => snapshot('readonly'),
+  // La corbeille ne fait partie ni de l’inventaire synchronisé ni de la copie de secours.
+  // Une session anonyme et chaque couple base Firebase / UID ont des listes distinctes.
+  const lifetime = 30 * 24 * 60 * 60 * 1000;
+  function owner() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('setupTracker.syncConfig'));
+      if (!cfg?.enabled) return 'local';
+      if (!cfg.uid || !cfg.baseUrl) return null;
+      return JSON.stringify([new URL(cfg.baseUrl).origin, cfg.uid]);
+    } catch { return null; }
+  }
+  function checkOwner(expected) {
+    if (!expected || expected !== owner()) throw new Error('Le compte a changé. Rouvre les réglages.');
+  }
+
+  function trashTransaction(run) {
+    return new Promise((resolve, reject) => {
+      const unavailable = new Error('Corbeille locale indisponible. Vérifie l’espace libre et les autorisations du navigateur.');
+      const open = indexedDB.open('MiSetupTracker-trash', 1);
+      open.onupgradeneeded = () => {
+        const entries = open.result.createObjectStore('entries', { keyPath:'key', autoIncrement:true });
+        entries.createIndex('owner', 'owner');
+        entries.createIndex('deletedAt', 'deletedAt');
+      };
+      open.onerror = open.onblocked = () => reject(unavailable);
+      open.onsuccess = () => {
+        const db = open.result;
+        const tx = db.transaction('entries', 'readwrite');
+        let failure;
+        function abort(err) {
+          failure = err;
+          tx.abort();
+        }
+        function whenReady(request, callback) {
+          request.onsuccess = () => {
+            try { callback(request.result); }
+            catch (err) { abort(err); }
+          };
+        }
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onabort = () => { db.close(); reject(failure || unavailable); };
+        try { run(tx.objectStore('entries'), whenReady); }
+        catch (err) { abort(err); }
+      };
+    });
+  }
+
+  function cleanTrash() {
+    // L’index permet d’éliminer les fiches expirées sans charger leurs images.
+    return trashTransaction((entries, ready) => {
+      const expired = IDBKeyRange.upperBound(Date.now() - lifetime);
+      ready(entries.index('deletedAt').openKeyCursor(expired), cursor => {
+        if (!cursor) return;
+        entries.delete(cursor.primaryKey);
+        cursor.continue();
+      });
+    });
+  }
+
+  async function listTrash(account) {
+    checkOwner(account);
+    const rows = [];
+    await trashTransaction((entries, ready) => {
+      ready(entries.index('owner').openCursor(account, 'prev'), cursor => {
+        if (!cursor) return;
+        const {key, item, deletedAt} = cursor.value;
+        const expires = deletedAt + lifetime;
+        if (expires <= Date.now()) cursor.delete();
+        else rows.push({key, id:item.id, name:item.name, expires});
+        cursor.continue();
+      });
+    });
+    checkOwner(account);
+    return rows;
+  }
+
+  function purgeTrash(account, keys) {
+    return trashTransaction((entries, ready) => {
+      checkOwner(account);
+      // Ne vider que les entrées affichées lors de la confirmation.
+      for (const key of keys) {
+        ready(entries.get(key), row => {
+          checkOwner(account);
+          if (row?.owner === account) entries.delete(key);
+        });
+      }
+    });
+  }
+
+  async function archiveItem(account, itemId, canCommit) {
+    checkOwner(account);
+    const before = committed;
+    const data = JSON.parse(before);
+    const index = data.items.findIndex(it => it.id === itemId);
+    if (index < 0 || !current()) throw new Error('La fiche a changé. Recharge la page.');
+    const [item] = data.items.splice(index, 1);
+    const category = data.customCategories.find(c => c.id === item.category);
+    const override = data.categoryOverrides[item.category];
+    let key;
+    // Attendre la validation IndexedDB avant de retirer la fiche de l’inventaire.
+    await trashTransaction((entries, ready) => {
+      checkOwner(account);
+      ready(entries.add({owner:account, item, category, override, index, deletedAt:Date.now()}), id => { key = id; });
+    });
+    try {
+      checkOwner(account);
+      if (before !== committed || !canCommit()) throw new Error('La fiche a changé. Suppression annulée.');
+      commit(data);
+      return data;
+    } catch (err) {
+      // Retirer exclusivement l’entrée qui vient d’être créée, même après un changement de session.
+      await trashTransaction(entries => entries.delete(key));
+      throw err;
+    }
+  }
+
+  async function restoreItem(account, entryKey, copyId, canCommit) {
+    const before = committed, original = disk;
+    let result;
+    try {
+      await trashTransaction((entries, ready) => {
+        ready(entries.get(entryKey), row => {
+          checkOwner(account);
+          if (row?.owner !== account || row.deletedAt + lifetime <= Date.now()) {
+            throw new Error('Cette fiche n’est plus dans la corbeille.');
+          }
+          if (before !== committed || !canCommit()) throw new Error('Inventaire modifié. Réessaie.');
+          const data = JSON.parse(before), item = row.item;
+          if (data.items.some(it => it.id === item.id)) {
+            if (!copyId) throw new Error('Ce composant existe déjà. Réessaie.');
+            item.id = copyId;
+          }
+          const ungrouped = Boolean(item.groupId && !data.groups.some(g => g.id === item.groupId));
+          if (ungrouped) item.groupId = null;
+          data.hiddenCategories = data.hiddenCategories.filter(id => id !== item.category);
+          if (row.category && !data.customCategories.some(c => c.id === item.category)) {
+            data.customCategories.push(row.category);
+          }
+          if (row.override && !data.categoryOverrides[item.category]) data.categoryOverrides[item.category] = row.override;
+          data.items.splice(row.index, 0, item);
+          // Si l’écriture locale échoue, l’abandon de la transaction conserve la fiche.
+          entries.delete(entryKey);
+          commit(normalize(data));
+          result = {data, item, ungrouped, written:committed};
+        });
+      });
+      return result;
+    } catch (err) {
+      if (result && result.written === committed && current()) {
+        if (original === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, original);
+        disk = original;
+        committed = before;
+      }
+      throw err;
+    }
+  }
+
+  const trash = {owner, clean:cleanTrash, list:listTrash, purge:purgeTrash, archive:archiveItem, restore:restoreItem};
+  return { load, commit, normalize, current, replace, trash, previous: () => snapshot('readonly'),
     get text() { return committed; }, get raw() { return disk; }, get locked() { return locked; }, key };
 }
