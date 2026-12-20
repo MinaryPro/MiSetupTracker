@@ -22,7 +22,7 @@ test('Version, précache et références des fichiers publiés',async () => {
     assert.ok(sw.includes("'" + file.split('?')[0] + "'"));
     await fs.access(path.join(root,file.split('?')[0]));
   }
-  for (const name of ['app','storage','files','reports','cloud','sw']) {
+  for (const name of ['app','storage','files','reports','google','cloud','sw']) {
     new Function(await fs.readFile(path.join(root,name+'.js'),'utf8'));
   }
   const manifest = JSON.parse(await fs.readFile(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -75,7 +75,7 @@ test('Migration depuis la version sans service worker et démarrage hors ligne s
   assert.equal(keys.names.length,2);
   assert.ok(keys.names.includes('autre-application'));
   assert.ok(keys.urls.every(url => url.startsWith(home) && !url.includes('auth=')));
-  for (const asset of ['index.html','app.js','cloud.js','files.js','reports.js','storage.js','styles.css','icon.svg','manifest.webmanifest']) {
+  for (const asset of ['index.html','app.js','google.js','cloud.js','files.js','reports.js','storage.js','styles.css','icon.svg','manifest.webmanifest']) {
     assert.ok(keys.urls.some(url=>new URL(url).pathname.endsWith('/'+asset)),asset);
   }
   // Couper la source à la place du transport Playwright. Sous WebKit, le mode

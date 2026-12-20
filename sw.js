@@ -5,7 +5,7 @@
 const VERSION = '2.0';
 const PREFIX = 'misetuptracker:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
-const assets = ['styles.css','storage.js','cloud.js','files.js','reports.js','app.js','manifest.webmanifest','icon.svg'];
+const assets = ['styles.css','storage.js','google.js','cloud.js','files.js','reports.js','app.js','manifest.webmanifest','icon.svg'];
 const shell = ['./index.html', ...assets.map(path => './' + path + '?v=' + VERSION)];
 const urls = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 

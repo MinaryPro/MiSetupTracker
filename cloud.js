@@ -94,9 +94,10 @@ function createCloud({storage, replace, editing, showToast}) {
 
   function disconnect() {
     stopSync();
+    google.clear();
     const old = loadSyncConfig() || {};
-    const {email, apiKey, baseUrl} = old;
-    saveSyncConfig({enabled:false, email, apiKey, baseUrl});
+    const {email, apiKey, baseUrl, projectId} = old;
+    saveSyncConfig({enabled:false, email, apiKey, baseUrl, projectId});
     refreshSyncSettingsUI();
   }
 
@@ -260,6 +261,19 @@ function createCloud({storage, replace, editing, showToast}) {
       remote.state = storage.normalize(remote.state, true);
     }
     if (restoring && !remote) return alert('Aucune sauvegarde disponible.');
+    // Au changement de compte, ne jamais envoyer silencieusement l’inventaire
+    // de l’ancien utilisateur vers un espace Google vide.
+    if (!remote && !missing && cfg.google && cfg.lastHash == null &&
+        !confirm('Ce compte Google (' + cfg.email + ') ne contient aucun inventaire. Envoyer la copie de cet appareil vers ce compte ?')) {
+      s.paused = true;
+      status('En pause. Choisis « Synchroniser » pour reprendre.');
+      return;
+    }
+    if (!restoring && remote && cfg.google && !missing && cfg.lastHash == null &&
+        comparable(remote.state) === comparable(JSON.parse(local))) {
+      acknowledge(s, local, remote.updatedAt);
+      return;
+    }
     if (!restoring && remote && !missing && s.unconfirmed?.ts === remote.updatedAt &&
         comparable(remote.state) === comparable(JSON.parse(s.unconfirmed.text))) {
       acknowledge(s, s.unconfirmed.text, remote.updatedAt);
@@ -396,9 +410,48 @@ function createCloud({storage, replace, editing, showToast}) {
       if(mailField && !mailField.value) mailField.value = cfg.email || '';
     }
     if(!loggedIn && !syncEnabled) updateSyncStatusUI('signedout');
+    google.paint();
   }
+  const google = createGooglePanel({
+    read:loadSyncConfig, normalizeUrl:normalizeRtdbUrl,
+    connect(credentials, linking) {
+      const current = loadSyncConfig();
+      if (linking && (current?.uid !== credentials.uid || current?.baseUrl !== credentials.baseUrl)) {
+        throw new Error('Session différente. Association interrompue.');
+      }
+      saveSyncConfig(linking ? {...current,...credentials} : credentials);
+      byId('syncPassword').value = '';
+      refreshSyncSettingsUI();
+      // Garder le flux, la comparaison et les éventuels changements en attente
+      // lors d’une association sur le même compte.
+      if (!linking || !session) startSync();
+    }
+  });
+
+  // Un accès par mot de passe peut appartenir à un compte déjà associé.
+  async function checkProvider(s) {
+    if (!s || !active(s)) return;
+    const cfg = await getToken(s);
+    if (!active(s)) return;
+    const res = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(cfg.apiKey), {
+      method:'POST', headers:{'Content-Type':'application/json'}, signal:s.abort.signal,
+      body:JSON.stringify({idToken:cfg.idToken})
+    });
+    if (!res.ok) return;
+    const user = (await res.json()).users?.[0];
+    if (!active(s) || user?.localId !== s.uid) return;
+    const profile = user.providerUserInfo?.find(p=>p.providerId==='google.com');
+    if (!profile || google.busy()) return;
+    saveSyncConfig({...loadSyncConfig(),google:true,displayName:profile.displayName || user.displayName || '',
+      photoURL:profile.photoUrl || user.photoUrl || ''});
+    google.paint();
+  }
+  byId('settingsBtn').addEventListener('click', () => {
+    if (session && !loadSyncConfig()?.google && navigator.onLine) checkProvider(session).catch(()=>{});
+  });
   // ---------- sauvegarde cloud : UI ----------
   function doAuth(mode){
+    if (google.busy()) return;
     var baseUrl = normalizeRtdbUrl(document.getElementById('syncDbUrl').value);
     var apiKey = document.getElementById('syncApiKey').value.replace(/["'\s]/g, '');
     var email = document.getElementById('syncEmail').value.trim();
@@ -411,12 +464,13 @@ function createCloud({storage, replace, editing, showToast}) {
     var btnIn = document.getElementById('syncSignInBtn');
     var btnUp = document.getElementById('syncSignUpBtn');
     btnIn.disabled = true; btnUp.disabled = true;
+    byId('googleLogin').disabled = true;
     updateSyncStatusUI('connected');
     authRequest(mode, apiKey, email, password).then(function(j){
       var old = loadSyncConfig();
       var sameAccount = old && old.uid === j.localId && old.baseUrl === baseUrl;
       saveSyncConfig({
-        enabled: true, baseUrl: baseUrl, apiKey: apiKey,
+        enabled: true, baseUrl: baseUrl, apiKey: apiKey, projectId:byId('syncProjectId').value.trim(),
         email: j.email || email, uid: j.localId,
         idToken: j.idToken, refreshToken: j.refreshToken,
         expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000,
@@ -426,10 +480,12 @@ function createCloud({storage, replace, editing, showToast}) {
       document.getElementById('syncPassword').value = '';
       refreshSyncSettingsUI();
       startSync();
+      checkProvider(session).catch(()=>{});
     }).catch(function(err){
       updateSyncStatusUI('error', null, friendlyErr(err));
     }).then(function(){
       btnIn.disabled = false; btnUp.disabled = false;
+      byId('googleLogin').disabled = false;
     });
   }
   document.getElementById('syncSignInBtn').addEventListener('click', function(){ doAuth('signInWithPassword'); });
@@ -449,7 +505,9 @@ function createCloud({storage, replace, editing, showToast}) {
   byId('syncRestoreBtn').addEventListener('click', () => manual('restore'));
   window.addEventListener('online', () => { if (session) openStream(session); });
   window.addEventListener('storage', e => {
-    if (e.key === SYNC_CONFIG_KEY && session) active(session);
+    if (e.key !== SYNC_CONFIG_KEY && e.key !== null) return;
+    if (session && !active(session)) google.clear();
+    refreshSyncSettingsUI();
   });
   refreshSyncSettingsUI();
   startSync();

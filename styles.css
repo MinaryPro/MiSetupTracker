@@ -442,6 +442,25 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 .switch.active .switch-knob { transform: translateX(19px); }
 .settings-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .settings-actions button { flex: 1 1 auto; }
+.settings-sec-cloud .field.google-field { display: block; width: 100%; margin-left: 0; }
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 10px; border-radius: 12px;
+  border: 1px solid #747775; background: #fff; color: #1f1f1f;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.google-btn:disabled { opacity: .65; cursor: wait; }
+.google-btn:hover:not(:disabled) { background: #edf3fd; }
+.account-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.account-profile > div { min-width: 0; overflow-wrap: anywhere; }
+.account-profile img { flex: none; border-radius: 50%; object-fit: cover; }
+#syncAccountEmail, #googleLinked { font-size: 14px; margin-top: 3px; }
+#googleLinked { display: block; color: var(--green); }
+#googleLinkArea { margin-bottom: 12px; }
+#googleLinkArea button { width: 100%; min-height: 44px; }
+#linkCancel { margin-top: 8px; }
+#googleStatus { margin: 12px 0 0; overflow-wrap: anywhere; }
+#googleStatus.problem { color: var(--red); }
 #syncSignInBtn, #syncNowBtn { color: var(--accent); background: var(--accent-soft); }
 #syncStatusLabel, #syncAccountEmail, #storageUsageLabel { overflow-wrap: anywhere; color: var(--text-secondary); }
 #syncStatusLabel, #storageUsageLabel { display: block; font-size: 13px; margin-top: 10px; }

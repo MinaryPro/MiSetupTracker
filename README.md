@@ -28,6 +28,14 @@ La fiche trace jusqu’à douze prix unitaires successifs, prix actuel compris. 
 
 ## Sauvegarde et synchronisation
 
+### Accès par Google
+
+Consulte [le guide de configuration Firebase](FIREBASE.md) avant la mise en ligne. Si tu as déjà un compte par e-mail, ouvre d’abord ta session habituelle et choisis **Réglages → Sauvegarde cloud → Associer Google**. Une fois l’association confirmée, le bouton **Continuer avec Google** permet de retrouver le même compte sur tes appareils. Le profil affiche le nom et la photo lorsque Google les fournit.
+
+La configuration reste propre à chaque navigateur. Sur un nouvel appareil, renseigne l’URL de la base, la clé Web et vérifie l’ID de projet suggéré. La connexion Google nécessite Internet et un site HTTPS. L’application garde une seule session durable et conserve le mode e-mail.
+
+### Gestion des données
+
 - **Exporter une sauvegarde JSON** conserve l’inventaire, les groupes, les catégories et les images intégrées. La session Firebase et les préférences propres à l’appareil restent séparées. Les bilans PNG et PDF servent à la consultation.
 - Avant un import, une optimisation ou un remplacement par le cloud, l’application conserve l’inventaire précédent dans IndexedDB si une copie locale existe. **Réglages → Stockage local → Restaurer la sauvegarde locale** revient à cet état. La copie de secours est unique et susceptible d’être remplacée. Conserve aussi un export JSON hors du navigateur.
 - La synchronisation existante utilise Firebase Authentication par e-mail et mot de passe et Realtime Database. La clé locale `setupTracker.v1`, la session `setupTracker.syncConfig`, le chemin `/users/<uid>/setupTracker` et le format `{state, updatedAt}` sont conservés.
@@ -37,11 +45,11 @@ La fiche trace jusqu’à douze prix unitaires successifs, prix actuel compris. 
 
 ## Mise à niveau
 
-Avant une mise en ligne, exporte une copie JSON depuis la version existante et conserve-la hors du dépôt. Garde la même adresse de site et le même profil de navigateur pour retrouver les données locales. La version 2.0 ne nécessite aucune modification du projet ni des règles Firebase. Vérifie les totaux et la synchronisation sur les appareils habituels. En cas d’écart, suspends la synchronisation et compare les deux versions avant de choisir.
+Avant une mise en ligne, exporte une copie JSON depuis la version existante et conserve-la hors du dépôt. Garde la même adresse de site et le même profil de navigateur pour retrouver les données locales. Conserve le projet Firebase et les règles existantes. Pour utiliser Google, active ce fournisseur et vérifie les domaines autorisés en suivant [le guide Firebase](FIREBASE.md). Vérifie les totaux et la synchronisation sur les appareils habituels. En cas d’écart, suspends la synchronisation et compare les deux versions avant de choisir.
 
 ## Développement
 
-Le site est statique. Sers la racine du dépôt en HTTP local pour tester le service worker. Aucun outil de compilation ni dépendance d’exécution n’est nécessaire.
+Le site est statique. Sers la racine du dépôt en HTTP local pour tester le service worker. Aucun outil de compilation n’est nécessaire. Le module facultatif de connexion Google charge le SDK Firebase à l’ouverture des réglages.
 
 | Fichier | Responsabilité |
 | --- | --- |
@@ -49,6 +57,7 @@ Le site est statique. Sers la racine du dépôt en HTTP local pour tester le ser
 | app.js | Inventaire, calculs, rendu, interactions et préférences |
 | storage.js, files.js | Validation, stockage, secours, import et export JSON, images |
 | cloud.js | Authentification, flux temps réel et conflits |
+| google.js | Connexion Google, profil et association à un compte existant |
 | reports.js | Génération locale des bilans PNG et PDF |
 | manifest.webmanifest, sw.js, icon.svg | Installation et fonctionnement hors ligne |
 

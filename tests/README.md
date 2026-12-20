@@ -2,7 +2,7 @@
 
 ## Exécution
 
-La suite utilise le lanceur de tests de Node.js et pilote un navigateur sans interface graphique via Playwright. Elle a été exécutée avec Node.js 22.16 et Google Chrome. Les outils de test ne participent pas au fonctionnement du site.
+La suite utilise le lanceur de tests de Node.js et pilote un navigateur sans interface graphique via Playwright. Elle a été exécutée avec Node.js 22.16 sous Google Chrome et WebKit. Les outils de test ne participent pas au fonctionnement du site.
 
 Depuis la racine du dépôt, avec Node.js 22.16 ou plus récent, npm et Chrome installés, exécuter ces commandes.
 
@@ -33,6 +33,7 @@ Le test hors ligne coupe le serveur local avant de recharger la page. L’exécu
 | `backup.spec.cjs` | Anciens JSON, refus d’un fichier invalide, annulation et restauration, quota plein, conflits entre onglets, images, export PNG et structure d’un PDF multipage |
 | `layout.spec.cjs` | Sept dimensions de 320 × 568 à 1440 × 900, portrait et paysage, commandes tactiles, menus, focus, raccourcis, thèmes, animations réduites |
 | `cloud.spec.cjs` | Connexion Firebase simulée, synchronisation, conflits, révision distante, renouvellement de session et échecs de sauvegarde |
+| `google.spec.cjs` | SDK simulé, connexion, profil, association, UID et projet, refus, annulation et retour à l’e-mail |
 | `pwa.spec.cjs` | Syntaxe JavaScript, références locales, cohérence des versions, précache, mise à niveau et rechargement hors ligne |
 
 ## Isolation et limites

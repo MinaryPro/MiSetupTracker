@@ -19,6 +19,9 @@
 
 ### Fiabilité et fonctionnement hors ligne
 
+- Connexion Google et association après confirmation du mot de passe, avec conservation de l’identifiant Firebase existant. Nom et photo du compte si disponibles.
+- Confirmation avant envoi d’un inventaire local vers un compte Google sans sauvegarde. Aucun changement de projet Firebase ni de format de données.
+
 - Validation avant import, confirmation du remplacement et copie de secours dans IndexedDB. Un échec de quota conserve aussi la copie précédente.
 - Protection des modifications concurrentes entre onglets et appareils. Le choix d’annuler un conflit met la synchronisation en pause.
 - Vérification de la révision avant envoi. Réconciliation après une réponse perdue et restauration depuis le cloud si la clé locale manque.
