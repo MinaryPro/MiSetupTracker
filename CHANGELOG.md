@@ -1,5 +1,9 @@
 # Historique de MiSetupTracker
 
+## 2.1.1 — Compatibilité des révisions Firebase
+
+- Accepte les révisions Firebase non citées au format Base64 et conserve leur valeur exacte dans If-Match. Les jokers, révisions faibles et listes restent refusés.
+
 ## 2.1 — Installation, mises à jour et récupération
 
 - Section Application dans les réglages avec mode d’ouverture, disponibilité hors ligne, installation guidée ou native et historique des versions.

@@ -169,11 +169,11 @@ test('Une collision juste avant le PUT impose un nouveau choix, y compris si le 
 
 test('PUT sans print ni demande de révision, succès 200 sans nouvel ETag, écho sans nouvelle lecture',async t=>{
   const p = await connected(t,{data});
-  await p.evaluate(()=>{mock.echoBody=true;mock.tag='"AbCd+/123="';});
+  await p.evaluate(()=>{mock.echoBody=true;mock.tag='AbCd+/123=';});
   await send(p,null);
   await status(p,'Sauvegardé');
   const {body,...contract} = await p.evaluate(()=>mock.writes[0]);
-  assert.deepEqual(contract,{etag:'"AbCd+/123="',asked:false,type:'application/json',print:false});
+  assert.deepEqual(contract,{etag:'AbCd+/123=',asked:false,type:'application/json',print:false});
   assert.deepEqual(body.state.items,data.items);
   await p.evaluate(()=>{document.querySelector('#syncStatusLabel').textContent='';mock.emit(mock.remote);});
   await status(p,'Sauvegardé');
