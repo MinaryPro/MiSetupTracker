@@ -755,3 +755,8 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 #syncDiagnostics summary { cursor: pointer; color: var(--accent); padding-block: 10px; }
 #syncReport { display: block; box-sizing: border-box; width: 100%; padding: 10px; resize: vertical; font: 13px/1.5 monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
 #syncCopyStatus { display: block; margin-top: 6px; }
+
+#profileEditor { margin-block: 0.6rem 1rem; }
+#profileEditor summary { cursor: pointer; }
+#profileEditPhoto { width: 100%; min-width: 0; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

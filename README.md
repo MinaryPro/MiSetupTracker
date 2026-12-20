@@ -1,4 +1,4 @@
-# MiSetupTracker 2.1.1
+# MiSetupTracker 2.2
 
 MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages. L’inventaire fonctionne localement. Un compte Firebase est facultatif pour retrouver les données sur plusieurs appareils.
 
@@ -93,3 +93,7 @@ Consulte [l’historique](CHANGELOG.md), les [consignes du dépôt](AGENTS.md) e
 Dans les réglages de synchronisation, ouvre le diagnostic puis copie le rapport. Si le presse-papiers est indisponible, copie le texte sélectionné. Les dix derniers événements restent en mémoire. Le rapport indique notamment le mode PWA, le réseau, la méthode HTTP, le statut et la validité de la révision. Il exclut les URL, identifiants, valeurs ETag, jetons et données des fiches.
 
 La lecture demande la révision avec X-Firebase-ETag. L’écriture utilise If-Match sans print=silent. La réponse peut donc être plus volumineuse. Une écriture réussie peut ne pas renvoyer de révision. La prochaine écriture relira la base. En cas de conflit, conserve les copies des appareils avant de choisir la version à retenir. Le profil provient de Firebase Authentication. La visibilité des économies suit les fiches, tandis que le thème reste local.
+
+## Personnalisation du profil
+
+Dans les réglages, ouvre **Personnaliser mon profil** dans la section **Sauvegarde cloud**. Choisis un nom affiché et une photo JPEG, PNG ou WebP. La photo est recadrée et redimensionnée sur l’appareil. Les choix sont conservés dans le navigateur pour le compte actif ou le mode local. **Rétablir le profil par défaut** permet de retrouver le nom et la photo Google, lorsqu’ils sont disponibles.

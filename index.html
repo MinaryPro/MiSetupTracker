@@ -9,19 +9,19 @@
 <meta name="apple-mobile-web-app-title" content="MiSetupTracker">
 <meta name="theme-color" content="#08080a">
 <meta name="format-detection" content="telephone=no">
-<title>MiSetupTracker 2.1.1</title>
+<title>MiSetupTracker 2.2</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a84ff%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%235e5ce6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23bf5af2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2210%22%2F%3E%3Cpath%20d%3D%22M27%208v8%22%2F%3E%3Cpath%20d%3D%22M37%208v8%22%2F%3E%3Cpath%20d%3D%22M27%2048v8%22%2F%3E%3Cpath%20d%3D%22M37%2048v8%22%2F%3E%3Cpath%20d%3D%22M8%2027h8%22%2F%3E%3Cpath%20d%3D%22M8%2037h8%22%2F%3E%3Cpath%20d%3D%22M48%2027h8%22%2F%3E%3Cpath%20d%3D%22M48%2037h8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.1.1">
-<link rel="manifest" href="./manifest.webmanifest?v=2.1.1">
-<link rel="stylesheet" href="./styles.css?v=2.1.1">
-<script defer src="./storage.js?v=2.1.1"></script>
-<script defer src="./google.js?v=2.1.1"></script>
-<script defer src="./cloud.js?v=2.1.1"></script>
-<script defer src="./reports.js?v=2.1.1"></script>
-<script defer src="./files.js?v=2.1.1"></script>
-<script defer src="./pwa.js?v=2.1.1"></script>
-<script defer src="./app.js?v=2.1.1"></script>
-<script defer src="./profile.js?v=2.1.1"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.2">
+<link rel="manifest" href="./manifest.webmanifest?v=2.2">
+<link rel="stylesheet" href="./styles.css?v=2.2">
+<script defer src="./storage.js?v=2.2"></script>
+<script defer src="./google.js?v=2.2"></script>
+<script defer src="./cloud.js?v=2.2"></script>
+<script defer src="./reports.js?v=2.2"></script>
+<script defer src="./files.js?v=2.2"></script>
+<script defer src="./pwa.js?v=2.2"></script>
+<script defer src="./app.js?v=2.2"></script>
+<script defer src="./profile.js?v=2.2"></script>
 </head>
 <body>
 <!-- Illustration vectorielle de l’état initial, indépendante du réseau. -->
@@ -468,6 +468,26 @@
 
       <section class="storage-section settings-sec-cloud">
         <h2 id="cloudTitle" tabindex="-1">Sauvegarde cloud</h2>
+        <details id="profileEditor">
+          <summary>Personnaliser mon profil</summary>
+          <p class="hint">Le nom et la photo sont enregistrés pour ce profil sur cet appareil.</p>
+          <form id="profileForm">
+            <div class="field">
+              <label for="profileEditName">Nom affiché</label>
+              <input id="profileEditName" type="text" maxlength="60" placeholder="Nom par défaut">
+            </div>
+            <div class="field">
+              <label for="profileEditPhoto">Photo · JPEG, PNG ou WebP · 10 Mo max.</label>
+              <input id="profileEditPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <div class="field"><label><input id="profileRemovePhoto" type="checkbox"> Retirer ma photo personnalisée</label></div>
+            <div class="profile-actions">
+              <button type="submit" class="ghost-btn" id="profileSave">Enregistrer le profil</button>
+              <button type="button" class="ghost-btn" id="profileReset">Rétablir le profil par défaut</button>
+            </div>
+            <p class="hint" id="profileFeedback" role="status"></p>
+          </form>
+        </details>
         <div id="syncLoginBox">
           <p class="hint">Utilise le même projet Firebase sur tous tes appareils.</p>
           <div class="field">
@@ -572,8 +592,8 @@
         <div class="app-panel">
           <div>
             <div class="app-identity">
-              <img src="./icon-180.png?v=2.1.1" width="46" height="46" alt="">
-              <div><h3>MiSetupTracker</h3>Version <span id="appVersion">2.1.1</span> · <span id="appMode">Navigateur</span></div>
+              <img src="./icon-180.png?v=2.2" width="46" height="46" alt="">
+              <div><h3>MiSetupTracker</h3>Version <span id="appVersion">2.2</span> · <span id="appMode">Navigateur</span></div>
             </div>
             <dl class="app-health">
               <div><dt>Connexion</dt><dd id="appNetwork"></dd></div>
@@ -592,6 +612,7 @@
             <button type="button" class="btn btn-primary" id="applyApp" hidden>Mettre à jour maintenant</button>
             <details>
               <summary>Historique des nouveautés</summary>
+              <p class="hint"><strong>2.2</strong> · Nom et photo de profil personnalisés sur cet appareil.</p>
               <p class="hint"><strong>2.1</strong> · Profil dans la barre du haut, suivi de la synchronisation, corbeille locale et mises à jour intégrées.</p>
               <p class="hint"><strong>2.0</strong> · Connexion Google, bilan des achats, historique des prix, sauvegarde locale et accès hors ligne.</p>
             </details>

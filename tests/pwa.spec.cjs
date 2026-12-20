@@ -116,7 +116,7 @@ test('Installation guidée ou native et mode installé',async t=>{
   assert.equal(await p.textContent('#appMode'),'Installée');
 });
 
-for(const from of ['2.0','2.0.1','2.1']) test('Transition '+from+' → 2.1.1, report, activation, réparation, autre onglet et échec réseau', {timeout:60000},async t=>{
+for(const from of ['2.0','2.0.1','2.1.1']) test('Transition '+from+' → 2.2, report, activation, réparation, autre onglet et échec réseau', {timeout:60000},async t=>{
   let legacy=true, fault=false, next=false;
   const server=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://localhost');
@@ -128,7 +128,7 @@ for(const from of ['2.0','2.0.1','2.1']) test('Transition '+from+' → 2.1.1, re
     if(fault && name==='styles.css')return res.writeHead(503).end();
     try{
       const data=await fs.readFile(path.join(root,name));
-      if(next && ['index.html','sw.js','manifest.webmanifest'].includes(name))return send(data.toString().replaceAll('2.1.1','2.2'));
+      if(next && ['index.html','sw.js','manifest.webmanifest'].includes(name))return send(data.toString().replaceAll('2.2','2.3'));
       send(data);
     }catch{res.writeHead(404).end();}
   });
@@ -160,7 +160,7 @@ for(const from of ['2.0','2.0.1','2.1']) test('Transition '+from+' → 2.1.1, re
   fault=true;
   await p.click('#resetApp');
   await p.waitForFunction(()=>document.querySelector('#cacheStatus').textContent.includes('impossible'));
-  assert.ok(await p.evaluate(async()=>!!(await caches.match('./styles.css?v=2.1.1'))));
+  assert.ok(await p.evaluate(async()=>!!(await caches.match('./styles.css?v=2.2'))));
   fault=false;
   await p.click('#resetApp');
   await p.waitForFunction(()=>document.querySelector('#cacheStatus').textContent.includes('renouvelé'));
@@ -173,8 +173,8 @@ for(const from of ['2.0','2.0.1','2.1']) test('Transition '+from+' → 2.1.1, re
   await p.click('#checkApp');
   await p.waitForSelector('#applyApp');
   await Promise.all([p.waitForEvent('load'),p.click('#applyApp')]);
-  assert.equal(await p.textContent('#appVersion'),'2.2');
+  assert.equal(await p.textContent('#appVersion'),'2.3');
   assert.equal(await other.inputValue('#fName'),'Saisie non validée');
-  assert.equal(await other.textContent('#appVersion'),'2.1.1');
+  assert.equal(await other.textContent('#appVersion'),'2.3');
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage[k]),key),old);
 });
