@@ -2,7 +2,7 @@
 
 // Un seul flux et une seule opération de comparaison/écriture à la fois.
 // Le format RTDB reste /users/<uid>/setupTracker = {state, updatedAt}.
-function createCloud({storage, replace, editing, showToast}) {
+function createCloud({storage, replace, editing, showToast, onAccountChange}) {
   const SYNC_CONFIG_KEY = 'setupTracker.syncConfig';
   const byId = id => document.getElementById(id);
   const conflict = byId('syncConflict');
@@ -26,6 +26,7 @@ function createCloud({storage, replace, editing, showToast}) {
   function updateSyncStatusUI(kind, ts, msg){
     var label = document.getElementById('syncStatusLabel');
     if(!label) return;
+    label.dataset.sync = kind;
     if(kind === 'connected'){
       label.textContent = 'Connexion au cloud…';
       label.style.color = 'var(--accent)';
@@ -124,8 +125,9 @@ function createCloud({storage, replace, editing, showToast}) {
     return false;
   }
 
-  function status(message) {
+  function status(message, kind='pending') {
     const label = byId('syncStatusLabel');
+    label.dataset.sync = kind;
     label.textContent = message;
     label.style.color = 'var(--accent)';
   }
@@ -349,7 +351,7 @@ function createCloud({storage, replace, editing, showToast}) {
     if (!remote && !missing && ((cfg.google && cfg.lastHash == null) || cfg.lastRemoteAt != null || s.conflict) &&
         !confirm('Ce compte (' + cfg.email + ') ne contient aucun inventaire. Envoyer la copie de cet appareil vers ce compte ?')) {
       s.paused = true;
-      status('En pause. Choisis « Synchroniser » pour reprendre.');
+      status('En pause. Choisis « Synchroniser » pour reprendre.', 'paused');
       return;
     }
     if (!restoring && remote && cfg.google && !missing && cfg.lastHash == null &&
@@ -387,7 +389,7 @@ function createCloud({storage, replace, editing, showToast}) {
         if (!active(s)) return;
         if (choice !== 'cloud' && choice !== 'local') {
           s.paused = true;
-          status('En pause. Choisis « Synchroniser » pour reprendre.');
+          status('En pause. Choisis « Synchroniser » pour reprendre.', 'paused');
           return;
         }
         useCloud = choice === 'cloud';
@@ -508,6 +510,7 @@ function createCloud({storage, replace, editing, showToast}) {
     }
     if(!loggedIn && !syncEnabled) updateSyncStatusUI('signedout');
     google.paint();
+    onAccountChange?.();
   }
   const google = createGooglePanel({
     read:loadSyncConfig, normalizeUrl:normalizeRtdbUrl,
