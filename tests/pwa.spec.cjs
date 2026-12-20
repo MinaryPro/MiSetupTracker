@@ -175,6 +175,7 @@ for(const from of ['2.0','2.0.1','2.1.1']) test('Transition '+from+' → 2.2, re
   await Promise.all([p.waitForEvent('load'),p.click('#applyApp')]);
   assert.equal(await p.textContent('#appVersion'),'2.3');
   assert.equal(await other.inputValue('#fName'),'Saisie non validée');
-  await other.waitForFunction(()=>document.querySelector('#appVersion')?.textContent==='2.3');
+  await other.waitForFunction(()=>document.querySelector('#applyApp')?.textContent==='Recharger');
+  assert.equal(await other.textContent('#appVersion'),'2.2');
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage[k]),key),old);
 });
