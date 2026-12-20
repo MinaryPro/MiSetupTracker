@@ -87,11 +87,19 @@
     if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
       throw new Error('Choisis une image JPEG, PNG ou WebP de 10 Mo maximum.');
     }
-    const source = URL.createObjectURL(file);
     try {
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
       const image = new Image();
-      image.src = source;
-      await image.decode();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = source;
+      });
       const width = Math.min(image.naturalWidth, image.naturalHeight);
       if (!width) throw new Error('Image vide');
       const canvas = document.createElement('canvas');
@@ -104,8 +112,6 @@
       return canvas.toDataURL('image/jpeg', 0.85);
     } catch {
       throw new Error('Cette image ne peut pas être ouverte.');
-    } finally {
-      URL.revokeObjectURL(source);
     }
   }
 

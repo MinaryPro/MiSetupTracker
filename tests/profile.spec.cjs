@@ -20,7 +20,8 @@ test('Profil local sur mobile, photo redimensionnée, persistance, isolation et 
   });
   await p.setInputFiles('#profileEditPhoto',{name:'avatar.png',mimeType:'image/png',buffer:Buffer.from(bytes,'base64')});
   await p.click('#profileSave');
-  await p.waitForFunction(()=>document.querySelector('#profileFeedback').textContent==='Profil enregistré.');
+  await p.waitForFunction(()=>document.querySelector('#profileFeedback').textContent !== '');
+  assert.equal(await p.textContent('#profileFeedback'),'Profil enregistré.');
   await p.reload();
   await p.waitForFunction(()=>document.querySelector('#profilePhoto').naturalWidth===256);
   assert.equal(await p.textContent('#profileName'),'Atelier');
