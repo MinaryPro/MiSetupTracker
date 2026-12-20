@@ -1,5 +1,11 @@
 # Historique de MiSetupTracker
 
+## 2.0.1 — Synchronisation Firebase
+
+- Suppression de print=silent sur le PUT conditionnel. Vérification des révisions et nouvelle comparaison après un conflit HTTP 412.
+- Protection des changements locaux en cas de coupure, de suppression distante ou de versions divergentes de même date.
+- Diagnostic copiable et expurgé dans les réglages. Renouvellement du cache statique.
+
 ## 2.0 — Proposition du 19 décembre 2026
 
 ### Inventaire et prix

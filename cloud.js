@@ -95,6 +95,8 @@ function createCloud({storage, replace, editing, showToast}) {
   function disconnect() {
     stopSync();
     google.clear();
+    history.length = 0;
+    reportField.value = '';
     const old = loadSyncConfig() || {};
     const {email, apiKey, baseUrl, projectId} = old;
     saveSyncConfig({enabled:false, email, apiKey, baseUrl, projectId});
@@ -145,6 +147,7 @@ function createCloud({storage, replace, editing, showToast}) {
         body:'grant_type=refresh_token&refresh_token=' + encodeURIComponent(cfg.refreshToken),
         signal:s.abort.signal
       });
+      record('Session',response.status,response.ok?'renouvelée':'renouvellement refusé');
       const json = await response.json();
       if (!active(s)) return null;
       if (!response.ok || !json.id_token || (json.user_id && json.user_id !== cfg.uid)) {
@@ -166,15 +169,98 @@ function createCloud({storage, replace, editing, showToast}) {
       '/setupTracker.json?auth=' + encodeURIComponent(cfg.idToken);
   }
 
-  function checkResponse(response) {
-    if (response.status === 401 || response.status === 403) throw new Error('Accès Firebase refusé.');
-    if (!response.ok) throw Object.assign(new Error('Serveur indisponible (' + response.status + ').'), {transient:response.status >= 500});
+  // Rapport en mémoire uniquement. Les messages du serveur, les données,
+  // les URL, les révisions brutes et les identifiants restent hors du rapport.
+  const history = [];
+  const reportField = byId('syncReport');
+  function paintReport() {
+    const installed = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const cfg = loadSyncConfig();
+    const local = !storage.current() ? 'à vérifier' : !cfg?.enabled ? 'local' :
+      storage.raw === null ? 'absent' : cfg.lastHash === hashStr(storage.text) ? 'synchronisé' : 'à synchroniser';
+    reportField.value = [
+      'MiSetupTracker ' + byId('appVersion').textContent + ' · Firebase RTDB',
+      (installed ? 'PWA' : 'Navigateur') + ' · ' + (navigator.onLine ? 'en ligne' : 'hors ligne'),
+      'Service worker : ' + (navigator.serviceWorker?.controller ? 'actif' : 'non contrôlé'),
+      'Session : ' + (cfg?.enabled ? 'active' : 'inactive') + ' · Inventaire : ' + local,
+      'Événements récents (UTC)',
+      ...history
+    ].join('\n');
+  }
+  function record(stage, code, info) {
+    const http = Number.isInteger(code) && code >= 100 && code <= 599 ? ' HTTP ' + code : '';
+    history.push(new Date().toISOString().slice(11,19) + ' ' + stage + http + ' · ' + info);
+    if (history.length > 10) history.shift();
+    if (code >= 400 || byId('syncDiagnostics').open) paintReport();
+  }
+  byId('syncDiagnostics').addEventListener('toggle',paintReport);
+  byId('copySyncReport').onclick = async () => {
+    paintReport();
+    try {
+      await navigator.clipboard.writeText(reportField.value);
+      byId('syncCopyStatus').textContent = 'Rapport copié.';
+    } catch {
+      reportField.focus();
+      reportField.select();
+      reportField.setSelectionRange(0,reportField.value.length);
+      byId('syncCopyStatus').textContent = 'Copie automatique indisponible. Copie le texte sélectionné.';
+    }
+  };
+
+  function revision(value, empty) {
+    if (!value) return 'ETag absent';
+    if ((empty && value === 'null_etag') || /^"[\x21\x23-\x7e]+"$/.test(value)) return 'ETag valide';
+    return 'ETag invalide';
+  }
+
+  async function databaseRequest(s, method, url, options) {
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    s.abort.signal.addEventListener('abort',stop,{once:true});
+    const timer = setTimeout(stop,30000);
+    try {
+      const response = await fetch(url,{...options,method,signal:controller.signal});
+      const code = response.status;
+      if (!response.ok) {
+        const reason = ({400:'requête refusée',401:'authentification refusée',403:'accès refusé',
+          412:'conflit de révision'})[code] || 'échec serveur';
+        record(method,code,reason + (method === 'PUT' ? ' · If-Match envoyé' : ''));
+        if (code === 412 && method === 'PUT') return {conflict:true};
+        if (code === 401 && active(s)) saveSyncConfig({...loadSyncConfig(),expiresAt:0});
+        throw Object.assign(new Error(method+' HTTP '+code+' · '+reason+'.'),{transient:code>=500});
+      }
+      if (method === 'PUT') {
+        record(method,code,'If-Match accepté · '+revision(response.headers.get('ETag'),false));
+        // La réponse normale peut contenir tout l’inventaire. Pas de second décodage.
+        return {conflict:false};
+      }
+      const remote = await response.json();
+      const etag = response.headers.get('ETag');
+      record(method,code,revision(etag,remote===null));
+      return {remote,etag};
+    } catch (err) {
+      if (controller.signal.aborted) {
+        if (active(s)) record(method,null,'délai dépassé');
+        throw Object.assign(new Error('Délai de synchronisation dépassé.'),{transient:true});
+      }
+      if (err instanceof TypeError) record(method,null,'réseau interrompu');
+      if (err instanceof SyntaxError) {
+        record(method,null,'réponse illisible');
+        throw new Error('Réponse Firebase illisible.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      s.abort.signal.removeEventListener('abort',stop);
+    }
   }
 
   function acknowledge(s, text, updatedAt) {
     if (!active(s)) return;
     const cfg = loadSyncConfig();
     cfg.lastHash = hashStr(text);
+    cfg.remoteHash = hashStr(comparable(JSON.parse(text)));
+    s.conflict = false;
     cfg.lastRemoteAt = updatedAt;
     saveSyncConfig(cfg);
     s.unconfirmed = null;
@@ -241,18 +327,15 @@ function createCloud({storage, replace, editing, showToast}) {
     const cfg = await getToken(s);
     if (!active(s)) return;
     const url = userNodeUrl(cfg);
-    const signal = s.abort.signal;
+
     let remote = event, etag;
     const restoring = kind === 'restore';
     const local = storage.text;
     const missing = storage.raw === null;
     const changed = hashStr(local) !== cfg.lastHash;
     // Un événement SSE complet suffit en lecture. Avant une écriture, obtenir la révision serveur.
-    if (remote === undefined || (changed && !missing) || remote === null) {
-      const res = await fetch(url, {headers:{'X-Firebase-ETag':'true'}, cache:'no-store', signal});
-      checkResponse(res);
-      etag = res.headers.get('ETag');
-      remote = await res.json();
+    if (s.conflict || remote === undefined || (changed && !missing) || remote === null) {
+      ({remote,etag} = await databaseRequest(s,'GET',url,{headers:{'X-Firebase-ETag':'true'},cache:'no-store'}));
     }
     if (!active(s)) return;
     if (local !== storage.text || editing() || !storage.current()) return schedule(s, 150, kind);
@@ -263,8 +346,8 @@ function createCloud({storage, replace, editing, showToast}) {
     if (restoring && !remote) return alert('Aucune sauvegarde disponible.');
     // Au changement de compte, ne jamais envoyer silencieusement l’inventaire
     // de l’ancien utilisateur vers un espace Google vide.
-    if (!remote && !missing && cfg.google && cfg.lastHash == null &&
-        !confirm('Ce compte Google (' + cfg.email + ') ne contient aucun inventaire. Envoyer la copie de cet appareil vers ce compte ?')) {
+    if (!remote && !missing && ((cfg.google && cfg.lastHash == null) || cfg.lastRemoteAt != null || s.conflict) &&
+        !confirm('Ce compte (' + cfg.email + ') ne contient aucun inventaire. Envoyer la copie de cet appareil vers ce compte ?')) {
       s.paused = true;
       status('En pause. Choisis « Synchroniser » pour reprendre.');
       return;
@@ -279,7 +362,13 @@ function createCloud({storage, replace, editing, showToast}) {
       acknowledge(s, s.unconfirmed.text, remote.updatedAt);
       return;
     }
-    const differs = remote && remote.updatedAt !== cfg.lastRemoteAt;
+    // Deux appareils peuvent enregistrer des copies différentes à la même milliseconde.
+    const differs = remote && (s.conflict || remote.updatedAt !== cfg.lastRemoteAt ||
+      (cfg.remoteHash && hashStr(comparable(remote.state)) !== cfg.remoteHash));
+    if (s.conflict && remote && comparable(remote.state) === comparable(JSON.parse(local))) {
+      acknowledge(s,local,remote.updatedAt);
+      return;
+    }
     if (!restoring && !missing && remote && !differs && !changed) {
       updateSyncStatusUI('synced', remote.updatedAt);
       return;
@@ -292,7 +381,7 @@ function createCloud({storage, replace, editing, showToast}) {
       // Une clé supprimée par le navigateur ne constitue jamais une suppression volontaire.
       useCloud = true;
     } else if (differs) {
-      if (!changed) useCloud = true;
+      if (!changed && !s.conflict) useCloud = true;
       else {
         const choice = await choose(remote, local);
         if (!active(s)) return;
@@ -312,18 +401,25 @@ function createCloud({storage, replace, editing, showToast}) {
       if (restoring) showToast('Données restaurées');
       return;
     }
-    if (!etag) throw new Error('Révision cloud indisponible. Envoi suspendu pour protéger les données.');
+    const tagStatus = revision(etag,remote===null);
+    if (tagStatus !== 'ETag valide') {
+      paintReport();
+      throw new Error('Révision cloud indisponible (' + tagStatus + '). Envoi suspendu.');
+    }
     const ts = Math.max(Date.now(), (remote?.updatedAt || 0) + 1);
     status('Enregistrement dans le cloud…');
     s.unconfirmed = {ts, text:local};
-    const response = await fetch(url + '&print=silent', {
-      method:'PUT', signal, headers:{'Content-Type':'application/json','If-Match':etag},
+    const response = await databaseRequest(s,'PUT',url,{
+      headers:{'Content-Type':'application/json','If-Match':etag},
       body:'{"state":' + local + ',"updatedAt":' + ts + '}'
     });
     if (!active(s)) return;
     s.unconfirmed = null;
-    if (response.status === 412) return schedule(s, 100);
-    checkResponse(response);
+    if (response.conflict) {
+      // Une seule relecture. Une nouvelle écriture nécessite un choix explicite.
+      s.conflict = true;
+      return schedule(s, 100);
+    }
     acknowledge(s, local, ts);
   }
 
@@ -373,6 +469,7 @@ function createCloud({storage, replace, editing, showToast}) {
       });
       stream.onerror = () => {
         if (!live()) return;
+        record('Flux',null,'interrompu');
         status('Connexion interrompue · nouvelle tentative…');
         reconnect(s);
       };
@@ -437,7 +534,7 @@ function createCloud({storage, replace, editing, showToast}) {
       method:'POST', headers:{'Content-Type':'application/json'}, signal:s.abort.signal,
       body:JSON.stringify({idToken:cfg.idToken})
     });
-    if (!res.ok) return;
+    if (!res.ok) {record('Profil',res.status,'lecture refusée');return;}
     const user = (await res.json()).users?.[0];
     if (!active(s) || user?.localId !== s.uid) return;
     const profile = user.providerUserInfo?.find(p=>p.providerId==='google.com');
@@ -503,7 +600,11 @@ function createCloud({storage, replace, editing, showToast}) {
   byId('syncNowBtn').textContent = 'Synchroniser';
   byId('syncNowBtn').addEventListener('click', () => manual('check'));
   byId('syncRestoreBtn').addEventListener('click', () => manual('restore'));
-  window.addEventListener('online', () => { if (session) openStream(session); });
+  window.addEventListener('online', () => {
+    if (!session || session.paused) return;
+    status('Reconnexion au cloud…');
+    openStream(session);
+  });
   window.addEventListener('storage', e => {
     if (e.key !== SYNC_CONFIG_KEY && e.key !== null) return;
     if (session && !active(session)) google.clear();

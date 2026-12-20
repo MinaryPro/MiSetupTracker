@@ -41,3 +41,7 @@ Le test hors ligne coupe le serveur local avant de recharger la page. L’exécu
 Chaque test d’interface lance un contexte de navigation vierge avec des données fictives. Les requêtes à `https://app.test/MiSetupTracker/` sont satisfaites depuis le dossier local. Les autres requêtes sont bloquées ou reçoivent une réponse simulée. Le test du service worker démarre son propre serveur sur `127.0.0.1` avec un port libre, puis simule le mode hors ligne. Les tests ne demandent ni compte, ni clé Firebase, ni sauvegarde personnelle.
 
 Les dimensions iPhone, iPad, PC et Mac sont des simulations de fenêtre. La gestuelle et les claviers virtuels des appareils physiques, l’installation sur l’écran d’accueil et les règles de la base Firebase réelle restent à vérifier séparément.
+
+## Régression Firebase et PWA
+
+Les scénarios de cloud.spec.cjs utilisent des réponses fictives, dont les erreurs 400, 401, 403, 412, les révisions absentes ou invalides, les coupures, les éditions concurrentes et la copie du diagnostic. pwa.spec.cjs utilise un serveur local sous un sous-dossier, puis vérifie la réouverture hors ligne. Les dimensions tactiles et WebKit ne valident pas Safari sur appareil réel. Firefox utilise le tactile sans émulation isMobile.

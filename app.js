@@ -1361,7 +1361,7 @@
   });
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('./sw.js?v=2.0').catch(() => {
+    navigator.serviceWorker.register('./sw.js?v=2.0.1').catch(() => {
       if (navigator.onLine) console.warn('Le mode hors ligne est indisponible.');
     });
   }

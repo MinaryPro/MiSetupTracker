@@ -31,14 +31,18 @@ test('Version, précache et références des fichiers publiés',async () => {
   assert.doesNotMatch(html,/<script[^>]+src="https?:/);
 });
 
-test('Migration depuis la version sans service worker et démarrage hors ligne sous un sous-dossier GitHub Pages', {timeout:30000}, async t => {
+test('Migration PWA 2.0 vers 2.0.1 sans réinstallation puis redémarrage hors ligne', {timeout:40000}, async t => {
   let legacy = true;
   const server = http.createServer(async (req,res) => {
     const url = new URL(req.url,'http://localhost');
     if (!/^\/MiSetupTracker\/[\w.-]*$/.test(url.pathname)) {res.writeHead(404).end();return;}
     const name = url.pathname.split('/').pop() || 'index.html';
     if (legacy && name === 'index.html') {
-      res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}).end('<title>Ancienne version</title>');
+      res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}).end('<script>navigator.serviceWorker.register("./sw.js?v=2.0")</script>');
+      return;
+    }
+    if (legacy && name === 'sw.js') {
+      res.writeHead(200,{'Content-Type':'application/javascript','Cache-Control':'no-store'}).end('self.onactivate=e=>e.waitUntil(self.clients.claim())');
       return;
     }
     try {
@@ -57,22 +61,28 @@ test('Migration depuis la version sans service worker et démarrage hors ligne s
   p.on('pageerror',err=>errors.push(err.message));
   p.setDefaultTimeout(7500);
   await p.goto(home);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('?v=2.0'));
   const old = {items:[sample({name:'Test hors ligne'})]};
   await p.evaluate(async ([k,d])=>{
     localStorage.setItem(k,JSON.stringify(d));
     await caches.open('autre-application');
-    const previous = await caches.open('misetuptracker:'+location.href+':1.9');
+    const previous = await caches.open('misetuptracker:'+location.href+':2.0');
     await previous.put('./obsolete.js',new Response('ancien'));
   },[key,old]);
   legacy = false;
   await p.reload();
-  await p.waitForFunction(()=>navigator.serviceWorker.controller);
+  await p.waitForFunction(()=>navigator.serviceWorker.controller?.scriptURL.endsWith('?v=2.0.1'));
+  await p.waitForFunction(async () => {
+    const names = await window.caches.keys();
+    return names.includes('misetuptracker:'+location.href+':2.0.1') && !names.some(k => k.endsWith(':2.0'));
+  });
+  await p.reload();
   const keys = await p.evaluate(async()=>{
     const names = await caches.keys();
     const cache = await caches.open(names.find(k=>k.startsWith('misetuptracker:')));
     return {names,urls:(await cache.keys()).map(req=>req.url)};
   });
-  assert.equal(keys.names.length,2);
+  assert.equal(keys.names.length,2,JSON.stringify(keys.names));
   assert.ok(keys.names.includes('autre-application'));
   assert.ok(keys.urls.every(url => url.startsWith(home) && !url.includes('auth=')));
   for (const asset of ['index.html','app.js','google.js','cloud.js','files.js','reports.js','storage.js','styles.css','icon.svg','manifest.webmanifest']) {

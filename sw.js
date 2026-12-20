@@ -2,7 +2,7 @@
 
 // N’intercepter que les fichiers statiques de cette application, même si plusieurs
 // sites GitHub Pages partagent l’origine. Aucun jeton ni appel Firebase en cache.
-const VERSION = '2.0';
+const VERSION = '2.0.1';
 const PREFIX = 'misetuptracker:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
 const assets = ['styles.css','storage.js','google.js','cloud.js','files.js','reports.js','app.js','manifest.webmanifest','icon.svg'];
@@ -11,7 +11,7 @@ const urls = new Set(shell.map(path => new URL(path, self.registration.scope).hr
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
-    cache.addAll(shell.map(path => new Request(path, {cache:'reload'})))));
+    cache.addAll(shell.map(path => new Request(path, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
