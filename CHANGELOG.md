@@ -1,5 +1,9 @@
 # Historique de MiSetupTracker
 
+## 2.2 — Personnalisation du profil
+
+- Nom affiché et photo locale, personnalisables pour chaque compte et en mode local. Réinitialisation vers le profil Google ou le profil par défaut.
+
 ## 2.1.1 — Compatibilité des révisions Firebase
 
 - Accepte les révisions Firebase non citées au format Base64 et conserve leur valeur exacte dans If-Match. Les jokers, révisions faibles et listes restent refusés.

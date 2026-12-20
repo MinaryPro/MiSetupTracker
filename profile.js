@@ -9,22 +9,58 @@
     local:'Sur cet appareil', pending:'En attente', synced:'Synchronisé',
     offline:'Hors ligne', error:'Erreur cloud', paused:'En pause'
   };
-  function refresh() {
+  const prefix = 'setupTracker.profile.v1:';
+  const form = $('profileForm');
+  const nameInput = $('profileEditName');
+  const fileInput = $('profileEditPhoto');
+  const removeInput = $('profileRemovePhoto');
+  const feedback = $('profileFeedback');
+  let editorKey;
+  let editorValue;
+
+  function session() {
     let cfg;
     try { cfg = JSON.parse(localStorage.getItem('setupTracker.syncConfig')); }
     catch { cfg = null; }
-    const active = Boolean(cfg?.enabled && cfg.uid && cfg.refreshToken);
+    return cfg?.enabled && cfg.uid && cfg.refreshToken ? cfg : null;
+  }
+  function profileKey(cfg) {
+    return prefix + (cfg ? JSON.stringify([cfg.baseUrl, cfg.uid]) : 'local');
+  }
+  function refresh() {
+    const cfg = session();
+    const active = Boolean(cfg);
+    const key = profileKey(cfg);
+    let raw = null;
+    let custom = null;
+    try {
+      raw = localStorage.getItem(key);
+      custom = JSON.parse(raw);
+    } catch { /* Utiliser le profil par défaut. */ }
+    if (editorKey !== key || editorValue !== raw) {
+      form.reset();
+      nameInput.value = typeof custom?.name === 'string' ? custom.name.slice(0,60) : '';
+      removeInput.disabled = !custom?.photo;
+      editorKey = key;
+      editorValue = raw;
+      feedback.textContent = '';
+    }
     const kind = label.dataset.sync;
     const state = !navigator.onLine ? 'offline' : kind === 'error' ? 'error' :
       !active ? 'local' : Object.hasOwn(labels, kind) ? kind : 'pending';
     const name = active ? cfg.displayName || 'Mon compte' : 'Mode local';
-    $('profileName').textContent = name;
-    $('profileGuest').toggleAttribute('hidden',active);
-    $('profileInitials').hidden = !active;
-    $('profileInitials').textContent = active ? name.trim().split(/\s+/).slice(0,2)
+    const displayName = (typeof custom?.name === 'string' && custom.name.slice(0,60)) || name;
+    const avatar = custom?.photo;
+    const localAvatar = typeof avatar === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(avatar) ? avatar : '';
+    const hasProfile = active || displayName !== name || Boolean(localAvatar);
+    $('profileName').textContent = displayName;
+    $('profileGuest').toggleAttribute('hidden',hasProfile);
+    $('profileInitials').hidden = !hasProfile;
+    $('profileInitials').textContent = hasProfile ? displayName.trim().split(/\s+/).slice(0,2)
       .map(word => Array.from(word)[0]).join('').toUpperCase() : '';
-    const url = active && cfg.google && /^https:\/\/(?:[a-z0-9-]+\.)+googleusercontent\.com\//i.test(cfg.photoURL || '')
+    const googleUrl = active && cfg.google && /^https:\/\/(?:[a-z0-9-]+\.)+googleusercontent\.com\//i.test(cfg.photoURL || '')
       ? cfg.photoURL : '';
+    const url = localAvatar || googleUrl;
     if (!url) {
       photo.hidden = true;
       photo.removeAttribute('src');
@@ -34,7 +70,7 @@
     }
     button.dataset.sync = state;
     if ($('profileStatus').textContent !== labels[state]) $('profileStatus').textContent = labels[state];
-    button.setAttribute('aria-label', name + ' · ' + labels[state] + ' · Ouvrir les réglages du cloud');
+    button.setAttribute('aria-label', displayName + ' · ' + labels[state] + ' · Ouvrir les réglages du cloud');
     button.title = button.getAttribute('aria-label');
   }
   photo.addEventListener('load', () => { photo.hidden = !photo.hasAttribute('src'); });
@@ -44,8 +80,82 @@
   observer.observe($('accountName'), {childList:true});
   addEventListener('online', refresh);
   addEventListener('offline', refresh);
-  addEventListener('storage', e => { if (!e.key || e.key === 'setupTracker.syncConfig') refresh(); });
+  addEventListener('storage', e => { if (!e.key || e.key === 'setupTracker.syncConfig' || e.key.startsWith(prefix)) refresh(); });
   refresh();
+
+  async function resizePhoto(file) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+      throw new Error('Choisis une image JPEG, PNG ou WebP de 10 Mo maximum.');
+    }
+    try {
+      const source = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = reject;
+        image.src = source;
+      });
+      const width = Math.min(image.naturalWidth, image.naturalHeight);
+      if (!width) throw new Error('Image vide');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = Math.min(width, 256);
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, (image.naturalWidth-width)/2, (image.naturalHeight-width)/2,
+        width, width, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    } catch {
+      throw new Error('Cette image ne peut pas être ouverte.');
+    }
+  }
+
+  fileInput.addEventListener('change', () => { if (fileInput.files.length) removeInput.checked = false; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const key = editorKey;
+    const raw = editorValue;
+    const name = nameInput.value.trim();
+    const file = fileInput.files[0];
+    const remove = removeInput.checked;
+    $('profileSave').disabled = $('profileReset').disabled = true;
+    try {
+      let previousPhoto;
+      try { previousPhoto = JSON.parse(raw)?.photo; } catch { /* Entrée locale illisible. */ }
+      const photo = file ? await resizePhoto(file) : remove ? '' : previousPhoto || '';
+      if (key !== profileKey(session()) || raw !== localStorage.getItem(key)) {
+        refresh();
+        feedback.textContent = 'Le profil a changé. Vérifie les réglages avant de réessayer.';
+        return;
+      }
+      if (name || photo) localStorage.setItem(key, JSON.stringify({name,photo}));
+      else localStorage.removeItem(key);
+      form.reset();
+      editorKey = undefined;
+      refresh();
+      feedback.textContent = 'Profil enregistré.';
+    } catch (error) {
+      feedback.textContent = error.name === 'QuotaExceededError'
+        ? 'Stockage insuffisant. Le profil précédent est conservé.' : error.message;
+    } finally {
+      $('profileSave').disabled = $('profileReset').disabled = false;
+    }
+  });
+  $('profileReset').addEventListener('click', () => {
+    try {
+      localStorage.removeItem(profileKey(session()));
+      editorKey = undefined;
+      refresh();
+      feedback.textContent = 'Profil par défaut rétabli.';
+    } catch {
+      feedback.textContent = 'Le profil ne peut pas être réinitialisé sur cet appareil.';
+    }
+  });
 
   function focusSection(title) {
     requestAnimationFrame(() => {
