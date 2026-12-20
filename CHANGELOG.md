@@ -1,5 +1,20 @@
 # Historique de MiSetupTracker
 
+## 2.1 — Installation, mises à jour et récupération
+
+- Section Application dans les réglages avec mode d’ouverture, disponibilité hors ligne, installation guidée ou native et historique des versions.
+- Vérifications automatiques et manuelles. Activation immédiate ou différée, avec protection des fiches ouvertes et des saisies dans les autres onglets.
+- Renouvellement du cache de l’application sans effacer les données. Icônes PNG de 180, 192 et 512 pixels.
+- Profil Google, état réseau et suivi de la synchronisation dans l’en-tête.
+- Corbeille locale de 30 jours par compte, restauration et vidage après confirmation.
+- Vue et tri conservés localement. Le format Firebase et les anciens exports restent compatibles.
+
+## 2.0.1 — Synchronisation Firebase
+
+- Suppression de print=silent sur le PUT conditionnel. Vérification des révisions et nouvelle comparaison après un conflit HTTP 412.
+- Protection des changements locaux en cas de coupure, de suppression distante ou de versions divergentes de même date.
+- Diagnostic copiable et expurgé dans les réglages. Renouvellement du cache statique.
+
 ## 2.0 — Proposition du 19 décembre 2026
 
 ### Inventaire et prix

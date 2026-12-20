@@ -10,6 +10,8 @@ const home = origin + '/MiSetupTracker/';
 const key = 'setupTracker.v1';
 
 function launch() {
+  if (process.env.BROWSER === 'firefox') return require('playwright-core').firefox.launch();
+  if (process.env.BROWSER === 'edge') return chromium.launch({channel:'msedge'});
   if (process.env.BROWSER === 'webkit') return require('playwright-core').webkit.launch();
   const executablePath = process.env.CHROME_PATH;
   return chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
@@ -36,7 +38,7 @@ async function setup(browser, t, { data, config, viewport, touch = false, init, 
   if (config !== undefined) localStorage.push({ name: 'setupTracker.syncConfig', value: JSON.stringify(config) });
   const context = await browser.newContext({
     viewport: viewport || { width: 1440, height: 900 }, locale: 'fr-FR',
-    isMobile: touch, hasTouch: touch, reducedMotion: 'reduce', ...options,
+    isMobile: touch && process.env.BROWSER !== 'firefox', hasTouch: touch, reducedMotion: 'reduce', ...options,
     serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin, localStorage }] }
   });
   const errors = [];

@@ -37,9 +37,14 @@ for (const [label, width, height, touch] of screens) {
     }
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 1, 'Débordement horizontal de ' + overflow + ' px');
-    for (const selector of ['#settingsBtn', '#addItemBtn', '#newGroupTopBtn', '#sortDropdownTrigger']) {
+    for (const selector of ['#profileBtn', '#settingsBtn', '#addItemBtn', '#newGroupTopBtn', '#sortDropdownTrigger']) {
       await withinScreen(p, selector);
     }
+    assert.equal(await p.getAttribute('#profileBtn', 'data-sync'), 'local');
+    await activate('#profileBtn');
+    await p.waitForFunction(() => document.activeElement.id === 'cloudTitle');
+    await withinScreen(p, '#cloudTitle');
+    await activate('#closeSettingsModal');
     await menu('bilanToggle');
     await withinScreen(p, '#bilanBox');
     await menu('bilanToggle');
@@ -124,4 +129,39 @@ test('Thème clair ou système et visibilité du bilan persistent sans modifier 
   await p.emulateMedia({ colorScheme: 'light' });
   await p.waitForFunction(() => document.documentElement.dataset.theme === 'light');
   assert.deepEqual(await state(p), data);
+});
+
+test('La vue et le tri persistent sur cet appareil sans modifier les fiches', async t => {
+  const data = { items: [sample(), sample({ id: 'b', name: 'Lampe', price: 20 })] };
+  const p = await setup(browser, t, { data });
+  await p.click('[data-view="category"]');
+  await p.click('#sortDropdownTrigger');
+  await p.click('#sortDropdownPanel [data-value="price-asc"]');
+  await p.reload();
+  assert.equal(await p.getAttribute('[data-view="category"]', 'aria-pressed'), 'true');
+  assert.equal(await p.inputValue('#sortSelect'), 'price-asc');
+  assert.equal(await p.getAttribute('[data-value="price-asc"]', 'aria-pressed'), 'true');
+  assert.equal(await p.locator('.card[data-id]').first().getAttribute('data-id'), 'b');
+  assert.equal(await p.isVisible('#newGroupTopBtn'), false);
+  assert.deepEqual(await state(p), data);
+  await p.evaluate(() => {
+    localStorage.setItem('setupTracker.view', 'ancien-mode');
+    localStorage.setItem('setupTracker.sort', 'ancien-tri');
+  });
+  await p.reload();
+  assert.equal(await p.getAttribute('[data-view="groups"]', 'aria-pressed'), 'true');
+  assert.equal(await p.inputValue('#sortSelect'), 'cat');
+  assert.equal(await p.locator('.card[data-id]').first().getAttribute('data-id'), 'test-1');
+  assert.deepEqual(await state(p), data);
+});
+
+test('L’indicateur local suit les pertes et retours du réseau sans compte connecté', async t => {
+  const p = await setup(browser, t);
+  const sync = kind => p.waitForFunction(expected => document.querySelector('#profileBtn').dataset.sync === expected, kind);
+  await sync('local');
+  await p.context().setOffline(true);
+  await sync('offline');
+  assert.match(await p.textContent('#profileStatus'), /hors ligne/i);
+  await p.context().setOffline(false);
+  await sync('local');
 });

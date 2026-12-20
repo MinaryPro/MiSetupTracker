@@ -28,7 +28,7 @@ function simulate() {
     mock.stream.dispatchEvent(new MessageEvent('put',{data:JSON.stringify({path:'/',data:value})}));
   };
   const json = (v,status = 200) => new Response(JSON.stringify(v), {
-    status,headers:mock.noTag ? {} : {etag:'"rev-1"'}
+    status,headers:mock.noTag ? {} : {etag:mock.tag ?? '"rev-1"'}
   });
   window.fetch = async (url,opt) => {
     const host = new URL(url).hostname;
@@ -42,7 +42,11 @@ function simulate() {
     if (host !== 'demo-test.europe-west1.firebasedatabase.app') throw new Error('Domaine inattendu');
     if (opt?.method === 'PUT') {
       const body = JSON.parse(opt.body);
-      mock.writes.push({body,etag:opt.headers['If-Match']});
+      const h = new Headers(opt.headers);
+      mock.writes.push({body,etag:h.get('if-match'),asked:h.has('x-firebase-etag'),
+        type:h.get('content-type'),print:new URL(url).searchParams.has('print')});
+      if (mock.rejectPut) return json({error:'ETag user@example.test URL '+url+' secret-diagnostic'},mock.rejectPut);
+      if (mock.interrupted) throw new TypeError('Hors connexion '+url);
       if (mock.collision) {
         mock.remote = mock.collision;
         mock.collision = null;
@@ -51,11 +55,13 @@ function simulate() {
       if (mock.fail) return json({},403);
       if (mock.hold) await new Promise(resolve => { mock.release = resolve; });
       mock.remote = body;
+      if (mock.echoBody) return new Response(opt.body,{status:200});
       if (mock.lost) throw new TypeError('Réponse interrompue');
       return new Response(null,{status:204});
     }
     if (!opt?.headers?.['X-Firebase-ETag']) throw new Error('Révision non demandée');
     mock.reads++;
+    if (mock.rejectGet) return json({error:'secret-diagnostic '+url},mock.rejectGet);
     return json(mock.remote);
   };
 }
@@ -159,6 +165,115 @@ test('Une collision juste avant le PUT impose un nouveau choix, y compris si le 
   await p.click('#syncConflict [value="cancel"]');
   assert.deepEqual(await p.evaluate(()=>mock.writes.map(w=>[w.etag,w.body.state.items])),[['"rev-1"',[]]]);
   assert.equal((await p.evaluate(()=>mock.remote.state.items)).length,1);
+});
+
+test('PUT sans print ni demande de révision, succès 200 sans nouvel ETag, écho sans nouvelle lecture',async t=>{
+  const p = await connected(t,{data});
+  await p.evaluate(()=>{mock.echoBody=true;mock.tag='"AbCd+/123="';});
+  await send(p,null);
+  await status(p,'Sauvegardé');
+  const {body,...contract} = await p.evaluate(()=>mock.writes[0]);
+  assert.deepEqual(contract,{etag:'"AbCd+/123="',asked:false,type:'application/json',print:false});
+  assert.deepEqual(body.state.items,data.items);
+  await p.evaluate(()=>{document.querySelector('#syncStatusLabel').textContent='';mock.emit(mock.remote);});
+  await status(p,'Sauvegardé');
+  assert.deepEqual(await p.evaluate(()=>[mock.reads,mock.writes.length]),[1,1]);
+});
+
+test('ETag vide, joker, faible, multiple ou mal formé : aucun PUT',async t=>{
+  const p = await connected(t,{data});
+  for(const tag of ['', '*', 'W/"rev"', '"a", "b"', '"incomplet', 'non-cité']) {
+    await p.evaluate(tag=>{
+      mock.tag=tag;
+      document.querySelector('#syncStatusLabel').textContent='';
+      mock.emit(null);
+    },tag);
+    await status(p,'Erreur');
+    assert.equal(await p.evaluate(()=>mock.writes.length),0);
+    assert.deepEqual(await state(p),data);
+  }
+});
+
+test('Interruption avant validation du PUT puis reprise sur base vide avec null_etag',async t=>{
+  const p = await connected(t,{data});
+  await p.evaluate(()=>{mock.interrupted=true;mock.tag='null_etag';});
+  await send(p,null);
+  await status(p,'Erreur');
+  assert.deepEqual(await state(p),data);
+  assert.equal(await p.evaluate(()=>mock.remote),null);
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage['setupTracker.syncConfig']).lastHash),undefined);
+  await p.evaluate(()=>{mock.interrupted=false;window.dispatchEvent(new Event('online'));});
+  await p.waitForFunction(()=>mock.connections===2);
+  await send(p,null);
+  await status(p,'Sauvegardé');
+  assert.deepEqual(await p.evaluate(()=>mock.writes.map(w=>w.etag)),['null_etag','null_etag']);
+  assert.deepEqual(await p.evaluate(()=>mock.remote.state.items),data.items);
+});
+
+for (const code of [400,401,403]) {
+  test('Refus HTTP '+code+' en lecture et écriture, diagnostic copiable sans données privées',async t=>{
+    const p = await connected(t,{data,config:{...config,email:'user@example.test',displayName:'NomPrivé'}});
+    await p.evaluate(n=>{
+      mock.rejectGet=n;
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{mock.copied=text;}}});
+    },code);
+    await send(p,null);
+    await status(p,'Erreur');
+    assert.equal(await p.evaluate(()=>mock.writes.length),0);
+    const report = p.locator('#syncReport');
+    assert.match(await report.inputValue(),/GET/);
+    await p.evaluate(n=>{
+      mock.rejectGet=null;
+      mock.rejectPut=n;
+      document.querySelector('#syncStatusLabel').textContent='';
+      mock.emit(null);
+    },code);
+    await status(p,'Erreur');
+    await p.click('#settingsBtn');
+    await p.evaluate(()=>document.querySelector('#copySyncReport').closest('details')?.setAttribute('open',''));
+    await p.click('#copySyncReport');
+    await p.waitForFunction(()=>!!mock.copied);
+    const copied = await p.evaluate(()=>mock.copied);
+    assert.equal(copied,await report.inputValue());
+    assert.match(copied,/PUT/);
+    assert.ok(copied.includes(String(code)));
+    assert.doesNotMatch(copied,/https?:|demo-test|example.test|NomPrivé|secret-diagnostic|fictif|test-only|factice|local-test|rev-1|Écran studio|auth=/i);
+    assert.deepEqual(await state(p),data);
+    assert.ok(await p.evaluate(()=>mock.writes.length && mock.writes.every(w=>w.etag==='"rev-1"')));
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage['setupTracker.syncConfig']).lastHash),undefined);
+  });
+}
+
+test('Deux appareils : préférence partagée, thème local et deux éditions concurrentes',async t=>{
+  const a=await connected(t), b=await connected(t,{touch:true,viewport:{width:768,height:1024}});
+  for(const p of [a,b]) {
+    await send(p,remote);
+    await status(p,'Sauvegardé');
+  }
+  await a.click('#settingsBtn');
+  await a.selectOption('#themeSelect','light');
+  await a.click('#toggleSavingsBtn');
+  await a.click('#closeSettingsModal');
+  await a.waitForFunction(()=>mock.writes.length===1);
+  const first=await a.evaluate(()=>mock.remote);
+  assert.equal(first.state.showSavings,false);
+  assert.ok(!('theme' in first.state));
+  await send(b,first);
+  await b.waitForFunction(k=>JSON.parse(localStorage[k]).showSavings===false,key);
+  assert.equal(await b.evaluate(()=>localStorage.getItem('setupTracker.theme')),null);
+  assert.deepEqual(await b.evaluate(()=>[mock.reads,mock.writes.length]),[0,0]);
+  for(const [p,price] of [[a,'41'],[b,'42']]){
+    await p.click('.card-action');
+    await p.fill('#fPrice',price);
+  }
+  await a.click('#saveBtn');
+  await a.waitForFunction(()=>mock.writes.length===2);
+  await send(b,await a.evaluate(()=>mock.remote));
+  await b.click('#saveBtn');
+  await b.click('#syncConflict [value="cancel"]');
+  assert.equal((await state(a)).items[0].price,41);
+  assert.equal((await state(b)).items[0].price,42);
+  assert.equal(await b.evaluate(()=>mock.writes.length),0);
 });
 
 test('Une fiche ouverte retarde une réception. Une édition locale simultanée provoque un conflit',async t=>{

@@ -100,17 +100,25 @@ test('Connexion directe par Google, profil, rechargement et déconnexion',async 
   assert.equal(cfg.baseUrl,site.baseUrl);
   assert.equal(await p.textContent('#accountName'),'Profil de test');
   assert.ok(await p.isVisible('#accountPhoto'));
+  assert.equal(await p.textContent('#profileName'),'Profil de test');
+  assert.equal(await p.getAttribute('#profilePhoto','src'),cfg.photoURL);
   assert.ok(!(await p.isVisible('#googleLinkStart')));
   assert.deepEqual(await p.evaluate(()=>[mock.options.authDomain,mock.persistence,mock.prompt,mock.path]),
     ['demo-setup.firebaseapp.com','mémoire','select_account','/users/personne-1/setupTracker.json']);
   await p.reload();
-  await p.click('#settingsBtn');
+  await p.waitForFunction(()=>document.querySelector('#profilePhoto').naturalWidth>0);
+  assert.ok(await p.isVisible('#profilePhoto'));
+  await p.click('#profileBtn');
+  await p.waitForFunction(()=>document.activeElement.id==='cloudTitle');
   assert.equal(await p.evaluate(()=>mock.streams),1);
   assert.ok(await p.isVisible('#googleLinked'));
   await p.click('#syncSignOutBtn');
   const signedOut = await session(p);
   assert.equal(signedOut.enabled,false);
   assert.ok(!signedOut.idToken && !signedOut.refreshToken && !signedOut.photoURL);
+  assert.equal(await p.textContent('#profileName'),'Mode local');
+  assert.equal(await p.getAttribute('#profilePhoto','src'),null);
+  assert.equal(await p.getAttribute('#profileBtn','data-sync'),'local');
   assert.equal(await p.inputValue('#syncProjectId'),'demo-setup');
   assert.ok(await p.isVisible('#googleLogin'));
 });
@@ -127,6 +135,35 @@ test('Association au compte historique sur iPhone, mot de passe éphémère, UID
   assert.deepEqual(await p.evaluate(()=>[mock.linked,mock.links,mock.streams,mock.writes]),[user.uid,1,1,0]);
   assert.doesNotMatch(JSON.stringify(cfg),/confirmation/);
   assert.equal(await p.evaluate(()=>{const d=document.querySelector('#settingsOverlay .modal');return d.scrollWidth-d.clientWidth}),0);
+  await p.tap('#closeSettingsModal');
+  await p.waitForFunction(()=>document.querySelector('#profilePhoto').naturalWidth>0);
+  assert.ok(await p.isVisible('#profilePhoto'));
+  await p.tap('#profileBtn');
+  await p.waitForFunction(()=>document.activeElement.id==='cloudTitle');
+  assert.equal(await p.textContent('#accountName'),'Profil de test');
+});
+
+test('Un nom long et une photo indisponible laissent un profil accessible sur petit écran', async t=>{
+  const displayName = 'Alice ' + 'Dupond'.repeat(12);
+  const photoURL = 'https://lh3.googleusercontent.com/indisponible';
+  const p = await setup(browser,t,{init,config:{...user,google:true,displayName,photoURL},
+    viewport:{width:320,height:568},touch:true});
+  await p.waitForSelector('#profileInitials');
+  assert.ok((await p.textContent('#profileInitials')).trim());
+  assert.equal(await p.isVisible('#profilePhoto'),false);
+  assert.equal(await p.textContent('#profileName'),displayName);
+  for(const [width,height] of [[320,568],[768,1024],[1024,768],[1440,900]]){
+    await p.setViewportSize({width,height});
+    const clipped=await p.evaluate(()=>{
+      const buttons = ['profileBtn','settingsBtn','addItemBtn'].map(id=>document.getElementById(id));
+      return buttons.filter(el=>{
+        const r=el.getBoundingClientRect();
+        return r.width<=0 || r.left<0 || r.right>innerWidth+1 ||
+          !el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      }).map(el=>el.id);
+    });
+    assert.deepEqual(clipped,[], 'Boutons inaccessibles à '+width+' px');
+  }
 });
 
 test('Refus du mot de passe ou changement d’UID avant ou après la fenêtre Google',async t=>{

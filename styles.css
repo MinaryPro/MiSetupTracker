@@ -133,7 +133,31 @@ hr { border: none; border-top: 1px solid var(--border-soft); margin: 16px 0; }
 }
 .app-logo svg { width: 23px; height: 23px; stroke: white; stroke-width: 1.8; }
 .setup-name { font-size: 18px; font-weight: 680; letter-spacing: -.038em; }
-.topbar-actions { gap: 3px; }
+.topbar-actions { gap: 3px; margin-left: auto; }
+#profileBtn {
+  --indicator: var(--text-tertiary);
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  min-width: 44px; min-height: 44px; margin-left: 12px; padding: 3px 9px;
+  position: relative; border-radius: 12px; line-height: 1.28;
+}
+#profileBtn[data-sync="synced"] { --indicator: var(--green); }
+#profileBtn[data-sync="pending"] { --indicator: var(--accent); }
+#profileBtn:is([data-sync="paused"], [data-sync="offline"]) { --indicator: var(--amber); }
+#profileBtn[data-sync="error"] { --indicator: var(--red); }
+.profile-avatar {
+  position: relative; display: grid; place-items: center; width: 35px; height: 35px;
+  border-radius: 50%; color: var(--accent); background: var(--accent-soft); flex: none;
+  font-size: 13px; font-weight: 650;
+}
+#profilePhoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.profile-avatar::after {
+  position: absolute; content: ""; right: -1px; bottom: -1px; width: 12px; height: 12px;
+  background: var(--indicator); border-radius: 50%; border: 2px solid var(--header);
+}
+.profile-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+#profileName { max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 620; font-size: 13.5px; }
+#profileStatus { font-size: 12px; color: var(--indicator); white-space: nowrap; }
+#profileBtn[data-sync="local"] .profile-avatar { color: var(--text-secondary); background: var(--surface); }
 #bilanToggle { margin-right: 6px; }
 #addItemBtn { margin-left: 12px; }
 .app { padding-top: 30px; padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
@@ -403,13 +427,50 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 .settings-layout {
   display: grid; align-items: start; gap: 16px;
   grid-template-columns: minmax(0,1.35fr) minmax(0,1fr) minmax(0,1.2fr);
-  grid-template-areas: "cats display cloud" "cats storage cloud";
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "cats display cloud" "cats storage cloud" "trash trash trash" "app app app";
+  grid-template-rows: auto 1fr auto auto;
 }
 .settings-cats { grid-area: cats; }
 .settings-sec-cloud { grid-area: cloud; }
 .settings-sec-storage { grid-area: storage; }
 .settings-sec-display { grid-area: display; }
+.settings-sec-trash { grid-area: trash; }
+.settings-sec-app { grid-area: app; }
+.settings-links { display: flex; margin-left: auto; align-items: center; }
+.settings-links button { color: var(--accent); border-radius: 9px; font-weight: 570; font-size: 14px; min-height: 44px; padding: 0 11px; }
+.settings-links button:hover { background: var(--accent-soft); }
+.settings-links button:focus-visible { outline-offset: -2px; }
+#trashStatus { color: var(--text-secondary); font-size: 14px; }
+#trashList { max-height: min(45dvh, 360px); overflow: auto; padding: 0 5px; margin-inline: -5px; }
+.trash-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-top: 1px solid var(--border-soft); padding-block: 12px;
+}
+.trash-row:first-child { margin-top: 12px; }
+.trash-row:last-child { padding-bottom: 5px; }
+.trash-info { min-width: 0; flex: 1 1 215px; overflow-wrap: anywhere; }
+.trash-info small { display: block; margin-top: 4px; color: var(--text-secondary); font-size: 13px; }
+.trash-actions { display: flex; gap: 8px; }
+[data-purge-trash], #emptyTrashBtn { color: var(--red); }
+.app-panel { display: grid; gap: 24px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app-panel h3 { font-size: 15px; margin: 0; color: var(--text); }
+.app-panel .btn, .app-panel .ghost-btn { min-height: 44px; line-height: 1.3; }
+.app-panel summary { cursor: pointer; font-size: 14px; color: var(--accent); padding-top: 14px; min-height: 44px; }
+.app-panel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.app-identity { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+.app-identity img { border-radius: 12px; }
+.app-health { font-size: 13px; margin-block: 14px; }
+.app-health div { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-block: 6px; }
+.app-health dt { color: var(--text-secondary); }
+.app-health dd { font-weight: 580; margin: 0; }
+#appNetwork[data-offline] { color: var(--amber); }
+#updateNotice {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border-radius: 15px; padding: 16px; margin-bottom: 18px; background: var(--accent-soft);
+  animation: appear .18s var(--ease);
+}
+#updateNotice p { font-size: 14px; color: var(--text-secondary); margin: 3px 0 0; }
+#updateNotice .settings-actions { flex: 0 0 auto; max-width: 100%; }
 .storage-section {
   background: var(--bg-elevated); border: 1px solid var(--border-soft);
   border-radius: 16px; padding: 17px; min-width: 0;
@@ -495,6 +556,7 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 
 /* Souris, clavier et écrans tactiles */
 @media (hover: hover) and (pointer: fine) {
+  #profileBtn:hover { background: var(--surface); }
   .btn-primary:hover:not(:disabled) { background: var(--accent-solid-hover); }
   .btn-danger:hover, .settings-cat-delete:hover:not(:disabled) { background: var(--red-soft); color: var(--red); }
   :is(.icon-btn, .close-btn, .ghost-btn, .new-group-btn, .dropdown-trigger, .dropdown-option, .export-menu-item, .pc-section-header, .cat-chip, .settings-cat-rename, .settings-drag-handle):not(.active, :disabled):hover,
@@ -518,8 +580,10 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 1080px) {
   .settings-layout {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "cats display" "cats storage" "cloud cloud";
+    grid-template-areas: "cats display" "cats storage" "cloud cloud" "trash trash" "app app";
   }
+  .app-panel { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+  #profileBtn { margin-left: 0; }
   .settings-sec-cloud .field { display: inline-block; vertical-align: top; width: calc(50% - 6px); }
   .settings-sec-cloud .field:nth-of-type(even) { margin-left: 6px; }
   .collection-tools { gap: 10px; }
@@ -533,6 +597,8 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr)); gap: 13px; }
 }
 @media (max-width: 865px) {
+  #profileName { max-width: 100px; }
+  #bilanToggle span { display: none; }
   .collection-tools { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "views search search" "filters filters sort"; }
   #viewSeg { grid-area: views; }
   .search-wrap { grid-area: search; width: min(42vw, 350px); }
@@ -553,6 +619,11 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
   .header-row { padding-block: calc(8px + env(safe-area-inset-top)) 8px; }
   .topbar-actions { gap: 1px; }
   .brand-row { gap: 8px; }
+  .app-logo { display: none; }
+  .setup-name { margin-bottom: 14px; }
+  #profileBtn { order: -1; padding: 0; justify-content: center; }
+  #profileName { display: none; }
+  .profile-copy { position: absolute; pointer-events: none; left: calc(100% + 10px); bottom: 3px; }
   .icon-btn { padding: 0 8px; }
   .mobile-collapsible { display: none; }
   .mobile-only-flex { display: flex; }
@@ -588,6 +659,12 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
   .modal-header, .modal-actions { padding-block: 12px; }
   .modal-title { font-size: 19px; }
   .settings-layout { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .settings-links button { padding: 0 6px; font-size: 13px; }
+  .modal-settings .modal-header { gap: 6px; }
+  .app-panel { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .app-panel > div + div { border-top: 1px solid var(--border-soft); padding-top: 16px; }
+  .trash-actions { flex: 1 1 auto; }
+  .trash-actions button { flex: 1; }
   .settings-cat-list { max-height: 280px; max-height: clamp(150px, 38dvh, 330px); }
   .settings-sec-cloud .field { display: block; width: 100%; }
   .settings-sec-cloud .field:nth-of-type(even) { margin-left: 0; }
@@ -597,7 +674,7 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 570px) {
   .sticky-header, .app { --gutter: 14px; }
-  .app-logo { width: 30px; height: 30px; border-radius: 9px; }
+  .profile-copy { left: calc(100% + 3px); }
   .setup-name { font-size: 16px; }
   .header-row { gap: 3px; }
   #addItemBtn { padding: 0; min-width: 44px; }
@@ -621,6 +698,14 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
   .empty-global.welcome { padding-top: min(3vh, 22px); }
   .empty-global .setup-sketch { width: min(235px, 72vw); }
 }
+@media (min-width: 366px) {
+  [data-relay="bilanToggle"] { display: none; }
+}
+@media (max-width: 365px) {
+  #bilanToggle { display: none; }
+  .modal-settings .modal-title { font-size: 17px; }
+  .settings-links button { padding: 0 5px; font-size: 12px; }
+}
 @media (max-width: 390px) {
   .sticky-header, .app { --gutter: 10px; }
   .setup-name { font-size: 15px; }
@@ -636,7 +721,6 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 350px) {
   .setup-name { font-size: 14px; }
-  .app-logo { display: none; }
   #filterSeg button::before { display: none; }
   .search-input { padding-left: 10px; }
   .search-wrap svg { display: none; }
@@ -666,3 +750,8 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
   .status-dot, .switch-knob { border: 1px solid CanvasText; }
   .card-action { border: 0; }
 }
+
+#syncDiagnostics { margin-top: 16px; font-size: 14px; min-width: 0; }
+#syncDiagnostics summary { cursor: pointer; color: var(--accent); padding-block: 10px; }
+#syncReport { display: block; box-sizing: border-box; width: 100%; padding: 10px; resize: vertical; font: 13px/1.5 monospace; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+#syncCopyStatus { display: block; margin-top: 6px; }

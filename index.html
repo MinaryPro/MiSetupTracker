@@ -9,17 +9,19 @@
 <meta name="apple-mobile-web-app-title" content="MiSetupTracker">
 <meta name="theme-color" content="#08080a">
 <meta name="format-detection" content="telephone=no">
-<title>MiSetupTracker 2.0</title>
+<title>MiSetupTracker 2.1</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a84ff%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%235e5ce6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23bf5af2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2210%22%2F%3E%3Cpath%20d%3D%22M27%208v8%22%2F%3E%3Cpath%20d%3D%22M37%208v8%22%2F%3E%3Cpath%20d%3D%22M27%2048v8%22%2F%3E%3Cpath%20d%3D%22M37%2048v8%22%2F%3E%3Cpath%20d%3D%22M8%2027h8%22%2F%3E%3Cpath%20d%3D%22M8%2037h8%22%2F%3E%3Cpath%20d%3D%22M48%2027h8%22%2F%3E%3Cpath%20d%3D%22M48%2037h8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<link rel="manifest" href="./manifest.webmanifest?v=2.0">
-<link rel="stylesheet" href="./styles.css?v=2.0">
-<script defer src="./storage.js?v=2.0"></script>
-<script defer src="./google.js?v=2.0"></script>
-<script defer src="./cloud.js?v=2.0"></script>
-<script defer src="./reports.js?v=2.0"></script>
-<script defer src="./files.js?v=2.0"></script>
-<script defer src="./app.js?v=2.0"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.1">
+<link rel="manifest" href="./manifest.webmanifest?v=2.1">
+<link rel="stylesheet" href="./styles.css?v=2.1">
+<script defer src="./storage.js?v=2.1"></script>
+<script defer src="./google.js?v=2.1"></script>
+<script defer src="./cloud.js?v=2.1"></script>
+<script defer src="./reports.js?v=2.1"></script>
+<script defer src="./files.js?v=2.1"></script>
+<script defer src="./pwa.js?v=2.1"></script>
+<script defer src="./app.js?v=2.1"></script>
+<script defer src="./profile.js?v=2.1"></script>
 </head>
 <body>
 <!-- Illustration vectorielle de l’état initial, indépendante du réseau. -->
@@ -98,6 +100,17 @@
         </div>
         <div class="setup-name" id="setupName" spellcheck="false">MiSetupTracker</div>
       </div>
+      <button id="profileBtn" type="button" aria-label="Compte et synchronisation" aria-controls="settingsOverlay" aria-haspopup="dialog" data-sync="local">
+        <span class="profile-avatar" aria-hidden="true">
+          <svg id="profileGuest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 6 0 0 1 16 0"/></svg>
+          <span id="profileInitials" hidden></span>
+          <img id="profilePhoto" width="36" height="36" alt="" referrerpolicy="no-referrer" hidden>
+        </span>
+        <span class="profile-copy">
+          <span id="profileName">Mode local</span>
+          <span id="profileStatus" aria-live="polite">Sur cet appareil</span>
+        </span>
+      </button>
       <div class="topbar-actions">
         <button class="icon-btn" id="bilanToggle" title="Afficher le bilan" aria-controls="bilanBox" aria-expanded="false" aria-label="Afficher le bilan">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-8m8 8V4m8 16V9"/></svg>
@@ -130,6 +143,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
           </button>
           <div class="export-menu" id="mobileMoreMenu">
+            <button type="button" class="export-menu-item" data-relay="bilanToggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20v-8m8 8V4m8 16V9"/></svg>
+              <span>Afficher le bilan</span>
+            </button>
             <button type="button" class="export-menu-item" data-relay="exportReportBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
               Exporter le bilan
@@ -159,6 +176,16 @@
 </header>
 
 <main class="app">
+  <aside id="updateNotice" aria-label="Mise à jour" hidden>
+    <div role="status">
+      <strong>Nouvelle version disponible</strong>
+      <p id="updateCaption">MiSetupTracker est prêt à être mis à jour.</p>
+    </div>
+    <div class="settings-actions">
+      <button type="button" class="ghost-btn" id="updateLater">Plus tard</button>
+      <button type="button" class="btn btn-primary" id="updateNow">Mettre à jour</button>
+    </div>
+  </aside>
   <div class="heading-row">
     <h1>Mon setup</h1>
     <span class="item-count-badge" id="setupSub">0 élément</span>
@@ -398,6 +425,10 @@
   <div class="modal modal-settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="modal-header">
       <div class="modal-title" id="settingsTitle">Réglages</div>
+      <nav class="settings-links" aria-label="Accès rapide aux réglages">
+        <button type="button" aria-controls="trashPane" id="trashShortcut">Corbeille</button>
+        <button type="button" aria-controls="appPane" id="appShortcut">Application</button>
+      </nav>
       <button class="close-btn" id="closeSettingsModal" aria-label="Fermer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
@@ -436,7 +467,7 @@
       </section>
 
       <section class="storage-section settings-sec-cloud">
-        <h2>Sauvegarde cloud</h2>
+        <h2 id="cloudTitle" tabindex="-1">Sauvegarde cloud</h2>
         <div id="syncLoginBox">
           <p class="hint">Utilise le même projet Firebase sur tous tes appareils.</p>
           <div class="field">
@@ -506,6 +537,13 @@
         </div>
         <p id="googleStatus" class="hint" role="status" hidden></p>
         <div><span id="syncStatusLabel" role="status">Non connecté</span></div>
+        <details id="syncDiagnostics">
+          <summary>Diagnostic Firebase</summary>
+          <p class="hint">Les dix derniers événements de cette session, sans données personnelles, adresses ni jetons.</p>
+          <textarea readonly id="syncReport" rows="8" aria-label="Rapport de synchronisation" spellcheck="false"></textarea>
+          <button type="button" class="ghost-btn" id="copySyncReport">Copier le rapport</button>
+          <span id="syncCopyStatus" role="status"></span>
+        </details>
       </section>
 
       <section class="storage-section settings-sec-storage">
@@ -518,10 +556,56 @@
         <button type="button" class="ghost-btn" id="undoBackupBtn" disabled>Restaurer la sauvegarde locale</button>
         <p class="hint">Retrouve l’état précédent après un import, une optimisation ou un remplacement par les données du cloud.</p>
       </section>
+
+      <section class="storage-section settings-sec-trash" id="trashPane">
+        <div class="settings-section-head">
+          <h2 tabindex="-1">Corbeille</h2>
+          <button type="button" class="ghost-btn" id="emptyTrashBtn" hidden>Vider la corbeille</button>
+        </div>
+        <p class="hint">Sur cet appareil uniquement, les composants supprimés sont conservés 30 jours pour le compte actif.</p>
+        <div id="trashStatus" aria-live="polite"></div>
+        <div id="trashList"></div>
+      </section>
+
+      <section class="storage-section settings-sec-app" id="appPane">
+        <h2 tabindex="-1">Application</h2>
+        <div class="app-panel">
+          <div>
+            <div class="app-identity">
+              <img src="./icon-180.png?v=2.1" width="46" height="46" alt="">
+              <div><h3>MiSetupTracker</h3>Version <span id="appVersion">2.1</span> · <span id="appMode">Navigateur</span></div>
+            </div>
+            <dl class="app-health">
+              <div><dt>Connexion</dt><dd id="appNetwork"></dd></div>
+              <div><dt>Mode hors ligne</dt><dd id="appReady">Préparation…</dd></div>
+            </dl>
+            <button type="button" class="btn btn-primary" id="installApp" aria-controls="installHelp">Installer MiSetupTracker</button>
+            <div id="installHelp" class="hint" hidden>
+              <p><strong>iPhone ou iPad</strong> · Dans Safari, ouvre le menu de partage et choisis « Sur l’écran d’accueil ».</p>
+              <p><strong>Mac ou PC</strong> · Utilise le menu d’installation de Chrome ou Edge, ou « Ajouter au Dock » dans Safari si disponible.</p>
+            </div>
+          </div>
+          <div>
+            <h3>Mises à jour</h3>
+            <p class="hint" id="appUpdateStatus" role="status">Une vérification a lieu à chaque ouverture.</p>
+            <button type="button" class="ghost-btn" id="checkApp">Rechercher des mises à jour</button>
+            <button type="button" class="btn btn-primary" id="applyApp" hidden>Mettre à jour maintenant</button>
+            <details>
+              <summary>Historique des nouveautés</summary>
+              <p class="hint"><strong>2.1</strong> · Profil dans la barre du haut, suivi de la synchronisation, corbeille locale et mises à jour intégrées.</p>
+              <p class="hint"><strong>2.0</strong> · Connexion Google, bilan des achats, historique des prix, sauvegarde locale et accès hors ligne.</p>
+            </details>
+          </div>
+          <div>
+            <h3>Cache de l’application</h3>
+            <p class="hint" id="cacheStatus" role="status">Le renouvellement des fichiers conserve ton inventaire, ta session et tes réglages.</p>
+            <button type="button" class="ghost-btn" id="resetApp">Renouveler le cache</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <div class="settings-footer">
-      <span>MiSetupTracker <span id="appVersion">2.0</span></span>
       <span class="shortcuts"><kbd>/</kbd> Rechercher <kbd>A</kbd> Ajouter <kbd>,</kbd> Réglages <kbd>Échap</kbd> Fermer</span>
     </div>
   </div>

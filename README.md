@@ -1,6 +1,24 @@
-# MiSetupTracker 2.0
+# MiSetupTracker 2.1
 
 MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages. L’inventaire fonctionne localement. Un compte Firebase est facultatif pour retrouver les données sur plusieurs appareils.
+
+## Installer l’application
+
+Ouvre le site en HTTPS, puis **Réglages → Application**. La section affiche la version, le mode d’ouverture, la connexion réseau et la disponibilité hors ligne. Attends la mention **Disponible** avant de couper Internet.
+
+- **iPhone ou iPad** — dans Safari, ouvre le partage, choisis **Sur l’écran d’accueil**, puis confirme l’ajout.
+- **PC** — utilise **Installer MiSetupTracker** si le navigateur propose l’installation ou passe par le menu de Chrome ou Edge.
+- **Mac** — utilise le menu d’installation du navigateur ou **Ajouter au Dock** dans les versions compatibles de Safari.
+
+Le navigateur décide si une installation directe est possible. Sinon, le bouton affiche les instructions. Si l’application installée ouvre un espace vide, vérifie le compte avant toute synchronisation. Garde toujours un export JSON indépendant.
+
+### Obtenir les mises à jour
+
+L’application cherche une nouvelle version au lancement, au retour au premier plan, à la reconnexion et toutes les heures pendant l’utilisation. Dans **Réglages → Application**, tu peux aussi lancer une recherche, consulter les nouveautés ou renouveler le cache.
+
+**Mettre à jour** active la version téléchargée, puis recharge l’application. **Plus tard** masque le bandeau pour la session. Le bouton reste disponible dans les réglages. Termine toute fiche ouverte avant de recharger. Les autres onglets proposent un rechargement sans interrompre une saisie. Si tu utilises encore la 2.0, ouvre une première fois le site en ligne et recharge-le pour accéder à ces commandes.
+
+En cas de fichiers manquants, la réparation recharge les ressources statiques du site. Les données, les images intégrées, la corbeille et les autres applications de la même origine sont préservées.
 
 ## Prise en main
 
@@ -17,6 +35,12 @@ MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages
 | `,` | Ouvrir les réglages |
 | `Échap` | Fermer la fiche ou le menu actif |
 | Flèches | Parcourir un menu ou réordonner une poignée sélectionnée |
+
+La vue et le tri restent mémorisés sur cet appareil. La barre du haut permet de retrouver le compte et l’état de la synchronisation. Une connexion réseau active ne garantit pas que le cloud a reçu les dernières modifications.
+
+### Récupérer une fiche supprimée
+
+Ouvre **Réglages → Corbeille** sur l’appareil et dans le profil ayant effectué la suppression. Les fiches restent récupérables pendant 30 jours. Restaurer une fiche la réintègre dans l’inventaire et la synchronisation habituelle. Les éléments de la corbeille restent dans ce navigateur et sont exclus de la sauvegarde JSON et de Firebase. Effacer les données du navigateur peut donc supprimer la corbeille. La suppression définitive et le vidage demandent confirmation.
 
 ### Comprendre le bilan
 
@@ -59,6 +83,13 @@ Le site est statique. Sers la racine du dépôt en HTTP local pour tester le ser
 | cloud.js | Authentification, flux temps réel et conflits |
 | google.js | Connexion Google, profil et association à un compte existant |
 | reports.js | Génération locale des bilans PNG et PDF |
-| manifest.webmanifest, sw.js, icon.svg | Installation et fonctionnement hors ligne |
+| pwa.js, manifest.webmanifest, sw.js, icon.svg, icon-*.png | Installation, mise à jour et fonctionnement hors ligne |
+| profile.js | Compte, état réseau et synchronisation dans la barre du haut |
 
 Consulte [l’historique](CHANGELOG.md), les [consignes du dépôt](AGENTS.md) et les [tests automatisés](tests/README.md).
+
+## Diagnostic Firebase depuis la version 2.0.1
+
+Dans les réglages de synchronisation, ouvre le diagnostic puis copie le rapport. Si le presse-papiers est indisponible, copie le texte sélectionné. Les dix derniers événements restent en mémoire. Le rapport indique notamment le mode PWA, le réseau, la méthode HTTP, le statut et la validité de la révision. Il exclut les URL, identifiants, valeurs ETag, jetons et données des fiches.
+
+La lecture demande la révision avec X-Firebase-ETag. L’écriture utilise If-Match sans print=silent. La réponse peut donc être plus volumineuse. Une écriture réussie peut ne pas renvoyer de révision. La prochaine écriture relira la base. En cas de conflit, conserve les copies des appareils avant de choisir la version à retenir. Le profil provient de Firebase Authentication. La visibilité des économies suit les fiches, tandis que le thème reste local.
