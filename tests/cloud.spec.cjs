@@ -31,6 +31,7 @@ function simulate() {
     status,headers:mock.noTag ? {} : {etag:mock.tag ?? '"rev-1"'}
   });
   window.fetch = async (url,opt) => {
+    if (new URL(url).pathname.endsWith("/setupTrackerProfile.json")) return new Response("null",{headers:{etag:"null_etag"}});
     const host = new URL(url).hostname;
     if (host === 'securetoken.googleapis.com') {
       mock.refreshes++;

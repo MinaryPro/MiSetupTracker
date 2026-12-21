@@ -217,7 +217,7 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
     return 'ETag invalide';
   }
 
-  async function databaseRequest(s, method, url, options) {
+  async function databaseRequest(s, method, url, options, activity = method) {
     const controller = new AbortController();
     const stop = () => controller.abort();
     s.abort.signal.addEventListener('abort',stop,{once:true});
@@ -228,28 +228,28 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
       if (!response.ok) {
         const reason = ({400:'requête refusée',401:'authentification refusée',403:'accès refusé',
           412:'conflit de révision'})[code] || 'échec serveur';
-        record(method,code,reason + (method === 'PUT' ? ' · If-Match envoyé' : ''));
+        record(activity,code,reason + (method === 'PUT' ? ' · If-Match envoyé' : ''));
         if (code === 412 && method === 'PUT') return {conflict:true};
         if (code === 401 && active(s)) saveSyncConfig({...loadSyncConfig(),expiresAt:0});
         throw Object.assign(new Error(method+' HTTP '+code+' · '+reason+'.'),{transient:code>=500});
       }
       if (method === 'PUT') {
-        record(method,code,'If-Match accepté · '+revision(response.headers.get('ETag'),false));
+        record(activity,code,'If-Match accepté · '+revision(response.headers.get('ETag'),false));
         // La réponse normale peut contenir tout l’inventaire. Pas de second décodage.
         return {conflict:false};
       }
       const remote = await response.json();
       const etag = response.headers.get('ETag');
-      record(method,code,revision(etag,remote===null));
+      record(activity,code,revision(etag,remote===null));
       return {remote,etag};
     } catch (err) {
       if (controller.signal.aborted) {
-        if (active(s)) record(method,null,'délai dépassé');
+        if (active(s)) record(activity,null,'délai dépassé');
         throw Object.assign(new Error('Délai de synchronisation dépassé.'),{transient:true});
       }
-      if (err instanceof TypeError) record(method,null,'réseau interrompu');
+      if (err instanceof TypeError) record(activity,null,'réseau interrompu');
       if (err instanceof SyntaxError) {
-        record(method,null,'réponse illisible');
+        record(activity,null,'réponse illisible');
         throw new Error('Réponse Firebase illisible.');
       }
       throw err;
@@ -596,6 +596,19 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
     disconnect();
     showToast('Déconnecté');
   });
+  async function accountProfile(update) {
+    const s = session;
+    if (!s || !active(s)) throw new Error('Reconnecte-toi pour synchroniser le profil.');
+    const cfg = await getToken(s);
+    if (!active(s)) throw new Error('Le compte a changé.');
+    const url = userNodeUrl(cfg).replace('/setupTracker.json?', '/setupTrackerProfile.json?');
+    if (!update) return databaseRequest(s,'GET',url,{headers:{'X-Firebase-ETag':'true'},cache:'no-store'},'Profil GET');
+    if (!revision(update.etag,update.empty).startsWith('ETag valide')) throw new Error('Révision du profil indisponible.');
+    return databaseRequest(s,'PUT',url,{
+      headers:{'Content-Type':'application/json','If-Match':update.etag},
+      body:JSON.stringify(update.profile)
+    },'Profil PUT');
+  }
   function manual(kind) {
     if (!session) startSync();
     if (!session) return;
@@ -617,7 +630,7 @@ function createCloud({storage, replace, editing, showToast, onAccountChange}) {
   });
   refreshSyncSettingsUI();
   startSync();
-  return { refresh:refreshSyncSettingsUI, changed() {
+  return { profile:accountProfile, refresh:refreshSyncSettingsUI, changed() {
     if (!session || session.paused) return;
     status('Enregistré ici · synchronisation en attente');
     schedule(session);

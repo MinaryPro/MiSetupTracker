@@ -1460,6 +1460,7 @@
   }
 
   const cloud = createCloud({storage, replace, editing, showToast, onAccountChange:refreshTrash});
+  initProfile(cloud.profile);
   const files = setupFiles({storage, replace, showToast, compressDataUrl});
   setupReports({getItems:() => state.items, showSavings:() => state.showSavings,
     allCategories, itemQty, itemTotal, setupStats, euro, todayStr, closeExportMenu,

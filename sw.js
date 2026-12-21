@@ -2,7 +2,7 @@
 
 // Chaque version fonctionne avec sa propre liste de fichiers. Ne jamais mettre
 // les réponses Firebase ni les données utilisateur dans le cache de l’application.
-const VERSION = '2.2';
+const VERSION = '2.2.1';
 const root = self.registration.scope;
 const prefix = 'misetuptracker:' + root + ':';
 const shell = prefix + VERSION;

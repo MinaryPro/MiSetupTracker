@@ -33,3 +33,7 @@ L’ID de projet diffère du numéro de projet et de l’ID de l’application. 
 - **Compte Google déjà associé à un autre compte** — les inventaires ne sont pas fusionnés. Reviens au compte par e-mail d’origine. Ne supprime aucun utilisateur.
 - **Deux versions de ton setup** — choisis **Annuler et suspendre** tant que tu ne sais pas quelle copie conserver. Un nouveau compte vide demande aussi ton accord avant d’envoyer un inventaire local existant.
 - **Google indisponible** — vérifie la connexion Internet, le fournisseur, le domaine autorisé et les trois paramètres Web du même projet. Le mode local et la connexion e-mail restent indépendants de la disponibilité du module Google.
+
+## Synchronisation du profil depuis la 2.2.1
+
+Le nom et la photo personnalisés utilisent le chemin privé `users/<uid>/setupTrackerProfile`. Si tes règles donnent déjà à chaque utilisateur les droits de lecture et d’écriture sur son propre nœud `users/<uid>`, aucune modification n’est nécessaire. Si les droits visent uniquement le nœud `setupTracker`, ajoute une autorisation distincte pour `setupTrackerProfile`, sur la même condition de propriétaire `auth != null && auth.uid === $uid`, sans élargir les autres droits. Vérifie que le profil d’un autre compte est inaccessible. En cas de refus, l’inventaire continue d’utiliser son chemin habituel.

@@ -25,6 +25,7 @@ function init() {
     close(){this.closed=true;}
   };
   window.fetch = async (url,opt) => {
+    if (new URL(url).pathname.endsWith("/setupTrackerProfile.json")) return new Response("null",{headers:{etag:"null_etag"}});
     if(url.includes('accounts:lookup')) return Response.json({users:[{localId:'personne-1',providerUserInfo:mock.providers||[]}]});
     if (url.includes('accounts:signInWithPassword')) {
       return Response.json({localId:'personne-1',idToken:'auth-factice',refreshToken:'test-only',expiresIn:3600});

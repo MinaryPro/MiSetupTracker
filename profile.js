@@ -1,5 +1,5 @@
 // Le profil reflète la session existante sans ouvrir de deuxième flux Firebase.
-(() => {
+function initProfile(requestProfile) {
   'use strict';
   const $ = id => document.getElementById(id);
   const button = $('profileBtn');
@@ -17,6 +17,74 @@
   const feedback = $('profileFeedback');
   let editorKey;
   let editorValue;
+  let loadedKey;
+  let snapshot;
+  let reading;
+  let saving = false;
+  const editor = $('profileEditor');
+  const cloudStatus = $('profileCloudStatus');
+
+  function normalizedProfile(value) {
+    if (!value || typeof value.name !== 'string' || typeof value.photo !== 'string' ||
+        value.name.length > 60 || value.photo.length > 120000 ||
+        (value.photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.photo))) {
+      throw new Error('Le profil cloud est illisible.');
+    }
+    return {name:value.name, photo:value.photo};
+  }
+
+  async function loadCloudProfile(force = false) {
+    if (loadedKey !== editorKey) {
+      loadedKey = editorKey;
+      snapshot = null;
+      cloudStatus.textContent = '';
+    }
+    if (!session() || !navigator.onLine || saving || (!force && snapshot)) return;
+    if (reading?.key === editorKey) return reading.promise;
+    const job = {key:editorKey, raw:editorValue};
+    reading = job;
+    job.promise = (async () => {
+      try {
+        const result = await requestProfile();
+        if (reading !== job || job.key !== profileKey(session())) return;
+        const remote = result.remote === null ? null : normalizedProfile(result.remote);
+        const remoteRaw = remote === null ? job.raw : JSON.stringify(remote);
+        const current = localStorage.getItem(job.key);
+        if (job.raw !== current && current !== remoteRaw) return;
+        if (current !== remoteRaw) localStorage.setItem(job.key,remoteRaw);
+        snapshot = {key:job.key, etag:result.etag, empty:result.remote === null};
+        refresh();
+        cloudStatus.textContent = remote ? 'Profil du compte à jour.' :
+          job.raw ? 'Profil local existant. Enregistre-le pour le partager avec tes appareils.' : 'Aucun profil personnalisé dans le cloud.';
+      } catch {
+        if (reading === job && job.key === editorKey) {
+          snapshot = null;
+          cloudStatus.textContent = 'Profil cloud indisponible. Vérifie la connexion et les droits Firebase.';
+        }
+      } finally {
+        if (reading === job) reading = null;
+      }
+    })();
+    return job.promise;
+  }
+
+  async function persistProfile(key, name, photo) {
+    const profile = normalizedProfile({name,photo});
+    if (session()) {
+      if (!navigator.onLine) throw new Error('Reconnecte l’appareil pour enregistrer le profil du compte.');
+      if (reading || !snapshot || snapshot.key !== key) throw new Error('Rouvre la section du profil pour actualiser la copie cloud.');
+      const result = await requestProfile({...snapshot,profile});
+      snapshot = null;
+      if (key !== profileKey(session())) throw new Error('Le compte a changé.');
+      if (result.conflict) {
+        cloudStatus.textContent = 'Profil modifié sur un autre appareil. Ferme et rouvre la section pour charger sa version.';
+        throw new Error('Conflit de profil. La saisie est toujours affichée.');
+      }
+      cloudStatus.textContent = 'Profil synchronisé.';
+    }
+    if (name || photo || session()) localStorage.setItem(key,JSON.stringify(profile));
+    else localStorage.removeItem(key);
+  }
 
   function session() {
     let cfg;
@@ -72,13 +140,18 @@
     if ($('profileStatus').textContent !== labels[state]) $('profileStatus').textContent = labels[state];
     button.setAttribute('aria-label', displayName + ' · ' + labels[state] + ' · Ouvrir les réglages du cloud');
     button.title = button.getAttribute('aria-label');
+    if (loadedKey !== editorKey) loadCloudProfile();
   }
   photo.addEventListener('load', () => { photo.hidden = !photo.hasAttribute('src'); });
   photo.addEventListener('error', () => { photo.hidden = true; });
   const observer = new MutationObserver(refresh);
   observer.observe(label, {attributes:true, attributeFilter:['data-sync'], childList:true});
   observer.observe($('accountName'), {childList:true});
-  addEventListener('online', refresh);
+  addEventListener('online', () => { refresh(); if (!editor.open) loadCloudProfile(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !editor.open) loadCloudProfile(true);
+  });
+  editor.addEventListener('toggle', () => { if (editor.open) loadCloudProfile(true); });
   addEventListener('offline', refresh);
   addEventListener('storage', e => { if (!e.key || e.key === 'setupTracker.syncConfig' || e.key.startsWith(prefix)) refresh(); });
   refresh();
@@ -123,7 +196,7 @@
     const name = nameInput.value.trim();
     const file = fileInput.files[0];
     const remove = removeInput.checked;
-    $('profileSave').disabled = $('profileReset').disabled = true;
+    saving = $('profileSave').disabled = $('profileReset').disabled = true;
     try {
       let previousPhoto;
       try { previousPhoto = JSON.parse(raw)?.photo; } catch { /* Entrée locale illisible. */ }
@@ -133,8 +206,7 @@
         feedback.textContent = 'Le profil a changé. Vérifie les réglages avant de réessayer.';
         return;
       }
-      if (name || photo) localStorage.setItem(key, JSON.stringify({name,photo}));
-      else localStorage.removeItem(key);
+      await persistProfile(key,name,photo);
       form.reset();
       editorKey = undefined;
       refresh();
@@ -143,17 +215,22 @@
       feedback.textContent = error.name === 'QuotaExceededError'
         ? 'Stockage insuffisant. Le profil précédent est conservé.' : error.message;
     } finally {
-      $('profileSave').disabled = $('profileReset').disabled = false;
+      saving = $('profileSave').disabled = $('profileReset').disabled = false;
+      if (!snapshot && cloudStatus.textContent === 'Profil synchronisé.') loadCloudProfile(true);
     }
   });
-  $('profileReset').addEventListener('click', () => {
+  $('profileReset').addEventListener('click', async () => {
+    saving = $('profileSave').disabled = $('profileReset').disabled = true;
     try {
-      localStorage.removeItem(profileKey(session()));
+      await persistProfile(profileKey(session()),'','');
       editorKey = undefined;
       refresh();
       feedback.textContent = 'Profil par défaut rétabli.';
-    } catch {
-      feedback.textContent = 'Le profil ne peut pas être réinitialisé sur cet appareil.';
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      saving = $('profileSave').disabled = $('profileReset').disabled = false;
+      if (!snapshot && cloudStatus.textContent === 'Profil synchronisé.') loadCloudProfile(true);
     }
   });
 
@@ -172,4 +249,4 @@
   for (const id of ['trashShortcut','appShortcut']) {
     $(id).addEventListener('click', () => focusSection($($(id).getAttribute('aria-controls')).querySelector('h2')));
   }
-})();
+}
