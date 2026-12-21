@@ -32,7 +32,7 @@ function state(page) {
 }
 
 // Seul le contenu local du projet est exposé à cette origine fictive.
-async function setup(browser, t, { data, config, viewport, touch = false, init, options = {} } = {}) {
+async function setup(browser, t, { data, config, viewport, touch = false, init, network, options = {} } = {}) {
   const localStorage = [];
   if (data !== undefined) localStorage.push({ name: key, value: JSON.stringify(data) });
   if (config !== undefined) localStorage.push({ name: 'setupTracker.syncConfig', value: JSON.stringify(config) });
@@ -48,7 +48,7 @@ async function setup(browser, t, { data, config, viewport, touch = false, init, 
   });
   await context.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin !== origin || !url.pathname.startsWith('/MiSetupTracker/')) return route.abort();
+    if (url.origin !== origin || !url.pathname.startsWith('/MiSetupTracker/')) return network ? network(route) : route.abort();
     const relative = url.pathname.slice('/MiSetupTracker/'.length) || 'index.html';
     if (!/^[\w.\/-]+$/.test(relative) || relative.includes('..')) return route.abort();
     const file = path.join(root, relative);

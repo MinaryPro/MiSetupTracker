@@ -1,5 +1,9 @@
 # Historique de MiSetupTracker
 
+## 2.2.1 — Synchronisation du profil
+
+- Synchronisation du nom et de la photo du compte dans un nœud Firebase distinct, avec protection contre les écritures concurrentes.
+
 ## 2.2 — Personnalisation du profil
 
 - Nom affiché et photo locale, personnalisables pour chaque compte et en mode local. Réinitialisation vers le profil Google ou le profil par défaut.
