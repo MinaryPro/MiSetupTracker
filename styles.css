@@ -760,3 +760,6 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 #profileEditor summary { cursor: pointer; }
 #profileEditPhoto { width: 100%; min-width: 0; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+#profilePreview { object-fit: cover; border-radius: 50%; margin-bottom: .5rem; }
+#profileEditor .profile-actions + .profile-actions { margin-top: .5rem; }

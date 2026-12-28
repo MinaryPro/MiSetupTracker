@@ -1,4 +1,4 @@
-# MiSetupTracker 2.2.1
+# MiSetupTracker 2.2.2
 
 MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages. L’inventaire fonctionne localement. Un compte Firebase est facultatif pour retrouver les données sur plusieurs appareils.
 
@@ -97,3 +97,5 @@ La lecture demande la révision avec X-Firebase-ETag. L’écriture utilise If-M
 ## Personnalisation du profil
 
 Dans les réglages, ouvre **Personnaliser mon profil** dans la section **Sauvegarde cloud**. Choisis un nom affiché et une photo JPEG, PNG ou WebP. La photo est recadrée et redimensionnée sur l’appareil. Une fois connecté, le profil est partagé entre tes appareils. Le mode local garde ses propres réglages. Pour publier un profil enregistré avec la 2.2, ouvre la personnalisation et enregistre-le une fois. La lecture cloud est relancée à l’ouverture de la section et au retour sur l’application. Pour modifier le profil du compte, une connexion est nécessaire. **Rétablir le profil par défaut** permet de retrouver le nom et la photo Google, lorsqu’ils sont disponibles.
+
+Si un appareil affiche encore l’ancienne photo, utilise **Actualiser le profil**. Si le cloud contient un profil sans photo et que cet appareil avait une photo, **Réutiliser la photo de cet appareil**, puis **Enregistrer le profil**, permet de la publier.

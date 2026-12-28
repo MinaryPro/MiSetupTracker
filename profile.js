@@ -15,6 +15,19 @@ function initProfile(requestProfile) {
   const fileInput = $('profileEditPhoto');
   const removeInput = $('profileRemovePhoto');
   const feedback = $('profileFeedback');
+  const preview = $('profilePreview');
+  const refreshButton = $('profileRefresh');
+  const recoverButton = $('profileRecover');
+  let recoveredPhoto = '';
+  const recoveryKey = key => key + ':photoRecovery';
+
+  function hasDraft() {
+    return nameInput.value !== nameInput.defaultValue || fileInput.files.length || removeInput.checked || recoveredPhoto;
+  }
+  function validPhoto(value) {
+    return typeof value === 'string' && value.length <= 120000 &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
+  }
   let editorKey;
   let editorValue;
   let loadedKey;
@@ -27,13 +40,13 @@ function initProfile(requestProfile) {
   function normalizedProfile(value) {
     if (!value || typeof value.name !== 'string' || typeof value.photo !== 'string' ||
         value.name.length > 60 || value.photo.length > 120000 ||
-        (value.photo && !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value.photo))) {
+        (value.photo && !validPhoto(value.photo))) {
       throw new Error('Le profil cloud est illisible.');
     }
     return {name:value.name, photo:value.photo};
   }
 
-  async function loadCloudProfile(force = false) {
+  async function loadCloudProfile(force = false, discardDraft = false) {
     if (loadedKey !== editorKey) {
       loadedKey = editorKey;
       snapshot = null;
@@ -51,15 +64,26 @@ function initProfile(requestProfile) {
         const remoteRaw = remote === null ? job.raw : JSON.stringify(remote);
         const current = localStorage.getItem(job.key);
         if (job.raw !== current && current !== remoteRaw) return;
-        if (current !== remoteRaw) localStorage.setItem(job.key,remoteRaw);
+        if (current !== remoteRaw) {
+          if (editor.open && hasDraft() && !discardDraft) {
+            cloudStatus.textContent = 'Le profil cloud a changé. Utilise Actualiser le profil pour charger sa version.';
+            return;
+          }
+          const previous = JSON.parse(current)?.photo;
+          if (!remote?.photo && validPhoto(previous)) localStorage.setItem(recoveryKey(job.key),previous);
+          localStorage.setItem(job.key,remoteRaw);
+        }
         snapshot = {key:job.key, etag:result.etag, empty:result.remote === null};
+        if (discardDraft) editorKey = undefined;
         refresh();
-        cloudStatus.textContent = remote ? 'Profil du compte à jour.' :
+        cloudStatus.textContent = remote ? remote.photo ? 'Profil du compte à jour · photo reçue.' : 'Profil du compte à jour · aucune photo personnalisée dans le cloud.' :
           job.raw ? 'Profil local existant. Enregistre-le pour le partager avec tes appareils.' : 'Aucun profil personnalisé dans le cloud.';
-      } catch {
+      } catch (error) {
         if (reading === job && job.key === editorKey) {
           snapshot = null;
-          cloudStatus.textContent = 'Profil cloud indisponible. Vérifie la connexion et les droits Firebase.';
+          cloudStatus.textContent = /^GET HTTP (401|403)\b/.test(error.message)
+            ? 'Lecture du profil refusée par Firebase. Vérifie le compte et les droits du profil.'
+            : 'Profil cloud indisponible. Vérifie la connexion puis réessaie.';
         }
       } finally {
         if (reading === job) reading = null;
@@ -84,6 +108,7 @@ function initProfile(requestProfile) {
     }
     if (name || photo || session()) localStorage.setItem(key,JSON.stringify(profile));
     else localStorage.removeItem(key);
+    localStorage.removeItem(recoveryKey(key));
   }
 
   function session() {
@@ -106,8 +131,9 @@ function initProfile(requestProfile) {
       custom = JSON.parse(raw);
     } catch { /* Utiliser le profil par défaut. */ }
     if (editorKey !== key || editorValue !== raw) {
+      recoveredPhoto = '';
+      nameInput.defaultValue = typeof custom?.name === 'string' ? custom.name.slice(0,60) : '';
       form.reset();
-      nameInput.value = typeof custom?.name === 'string' ? custom.name.slice(0,60) : '';
       removeInput.disabled = !custom?.photo;
       editorKey = key;
       editorValue = raw;
@@ -119,7 +145,7 @@ function initProfile(requestProfile) {
     const name = active ? cfg.displayName || 'Mon compte' : 'Mode local';
     const displayName = (typeof custom?.name === 'string' && custom.name.slice(0,60)) || name;
     const avatar = custom?.photo;
-    const localAvatar = typeof avatar === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(avatar) ? avatar : '';
+    const localAvatar = validPhoto(avatar) ? avatar : '';
     const hasProfile = active || displayName !== name || Boolean(localAvatar);
     $('profileName').textContent = displayName;
     $('profileGuest').toggleAttribute('hidden',hasProfile);
@@ -129,21 +155,46 @@ function initProfile(requestProfile) {
     const googleUrl = active && cfg.google && /^https:\/\/(?:[a-z0-9-]+\.)+googleusercontent\.com\//i.test(cfg.photoURL || '')
       ? cfg.photoURL : '';
     const url = localAvatar || googleUrl;
-    if (!url) {
-      photo.hidden = true;
-      photo.removeAttribute('src');
-    } else if (url !== photo.getAttribute('src')) {
-      photo.hidden = true;
-      photo.src = url;
-    }
+    paintPhoto(photo,url);
+    paintPhoto(preview,recoveredPhoto || url);
+    refreshButton.hidden = !active;
+    try { recoverButton.hidden = !active || !validPhoto(localStorage.getItem(recoveryKey(key))); }
+    catch { recoverButton.hidden = true; }
     button.dataset.sync = state;
     if ($('profileStatus').textContent !== labels[state]) $('profileStatus').textContent = labels[state];
     button.setAttribute('aria-label', displayName + ' · ' + labels[state] + ' · Ouvrir les réglages du cloud');
     button.title = button.getAttribute('aria-label');
     if (loadedKey !== editorKey) loadCloudProfile();
   }
-  photo.addEventListener('load', () => { photo.hidden = !photo.hasAttribute('src'); });
-  photo.addEventListener('error', () => { photo.hidden = true; });
+  function paintPhoto(image, url) {
+    if (!url) {
+      image.hidden = true;
+      image.removeAttribute('src');
+    } else if (url !== image.getAttribute('src')) {
+      image.hidden = true;
+      image.src = url;
+    }
+  }
+  for (const image of [photo,preview]) {
+    image.addEventListener('load', () => { image.hidden = !image.hasAttribute('src'); });
+    image.addEventListener('error', () => { image.hidden = true; });
+  }
+  refreshButton.addEventListener('click', () => {
+    if (hasDraft() && !confirm('Remplacer ta saisie par le profil enregistré dans le cloud ?')) return;
+    loadCloudProfile(true,true);
+  });
+  $('syncNowBtn').addEventListener('click', () => loadCloudProfile(true));
+  recoverButton.addEventListener('click', () => {
+    try {
+      const saved = localStorage.getItem(recoveryKey(editorKey));
+      if (!validPhoto(saved)) return;
+      recoveredPhoto = saved;
+      fileInput.value = '';
+      removeInput.checked = false;
+      paintPhoto(preview,saved);
+      feedback.textContent = 'Photo récupérée. Enregistre le profil pour l’envoyer.';
+    } catch { feedback.textContent = 'La photo locale est indisponible.'; }
+  });
   const observer = new MutationObserver(refresh);
   observer.observe(label, {attributes:true, attributeFilter:['data-sync'], childList:true});
   observer.observe($('accountName'), {childList:true});
@@ -182,7 +233,11 @@ function initProfile(requestProfile) {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, (image.naturalWidth-width)/2, (image.naturalHeight-width)/2,
         width, width, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.85);
+      for (const quality of [0.85, 0.7, 0.5]) {
+        const jpeg = canvas.toDataURL('image/jpeg',quality);
+        if (validPhoto(jpeg)) return jpeg;
+      }
+      throw new Error('Photo trop volumineuse');
     } catch {
       throw new Error('Cette image ne peut pas être ouverte.');
     }
@@ -200,7 +255,7 @@ function initProfile(requestProfile) {
     try {
       let previousPhoto;
       try { previousPhoto = JSON.parse(raw)?.photo; } catch { /* Entrée locale illisible. */ }
-      const photo = file ? await resizePhoto(file) : remove ? '' : previousPhoto || '';
+      const photo = file ? await resizePhoto(file) : remove ? '' : recoveredPhoto || previousPhoto || '';
       if (key !== profileKey(session()) || raw !== localStorage.getItem(key)) {
         refresh();
         feedback.textContent = 'Le profil a changé. Vérifie les réglages avant de réessayer.';

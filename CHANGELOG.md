@@ -1,5 +1,10 @@
 # Historique de MiSetupTracker
 
+## 2.2.2 — Photo de profil
+
+- Actualisation du profil depuis ses réglages ou le bouton de synchronisation.
+- Aperçu de la photo reçue et récupération explicite d’une photo locale si le cloud n’en contient aucune.
+
 ## 2.2.1 — Synchronisation du profil
 
 - Synchronisation du nom et de la photo du compte dans un nœud Firebase distinct, avec protection contre les écritures concurrentes.
