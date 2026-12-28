@@ -1,5 +1,9 @@
 # Historique de MiSetupTracker
 
+## 2.2.3 — Installation dans Edge
+
+- Identifiant d’installation dédié à MiSetupTracker pour cohabiter avec MiWatchList sur GitHub Pages.
+
 ## 2.2.2 — Photo de profil
 
 - Actualisation du profil depuis ses réglages ou le bouton de synchronisation.
