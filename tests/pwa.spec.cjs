@@ -22,7 +22,7 @@ test('Version, précache et références des fichiers publiés',async () => {
     assert.ok(sw.includes("'" + file.split('?')[0] + "'"));
     await fs.access(path.join(root,file.split('?')[0]));
   }
-  for (const name of ['app','storage','files','reports','google','cloud','sw','profile','pwa']) {
+  for (const name of ['app','storage','files','reports','google','cloud','sw','profile','pwa','resale']) {
     new Function(await fs.readFile(path.join(root,name+'.js'),'utf8'));
   }
   const manifest = JSON.parse(await fs.readFile(path.join(root,'manifest.webmanifest'),'utf8'));
@@ -82,7 +82,7 @@ test('Migration depuis la version sans service worker et démarrage hors ligne s
   assert.equal(keys.names.length,2);
   assert.ok(keys.names.includes('autre-application'));
   assert.ok(keys.urls.every(url => url.startsWith(home) && !url.includes('auth=')));
-  for (const asset of ['index.html','app.js','google.js','cloud.js','files.js','reports.js','storage.js','styles.css','icon.svg','manifest.webmanifest']) {
+  for (const asset of ['index.html','app.js','google.js','cloud.js','files.js','reports.js','storage.js','resale.js','styles.css','icon.svg','manifest.webmanifest']) {
     assert.ok(keys.urls.some(url=>new URL(url).pathname.endsWith('/'+asset)),asset);
   }
   // Couper la source à la place du transport Playwright. Sous WebKit, le mode
@@ -119,7 +119,7 @@ test('Installation guidée ou native et mode installé',async t=>{
   assert.equal(await p.textContent('#appMode'),'Installée');
 });
 
-for(const from of ['2.0','2.0.1','2.2.2']) test('Transition '+from+' → 2.2.3, report, activation, réparation, autre onglet et échec réseau', {timeout:60000},async t=>{
+for(const from of ['2.0','2.0.1','2.2.3']) test('Transition '+from+' → 2.3.0, report, activation, réparation, autre onglet et échec réseau', {timeout:60000},async t=>{
   let legacy=true, fault=false, next=false;
   const server=http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://localhost');
@@ -131,7 +131,7 @@ for(const from of ['2.0','2.0.1','2.2.2']) test('Transition '+from+' → 2.2.3, 
     if(fault && name==='styles.css')return res.writeHead(503).end();
     try{
       const data=await fs.readFile(path.join(root,name));
-      if(next && ['index.html','sw.js','manifest.webmanifest'].includes(name))return send(data.toString().replaceAll('2.2.3','2.3'));
+      if(next && ['index.html','sw.js','manifest.webmanifest'].includes(name))return send(data.toString().replaceAll('2.3.0','2.4.0'));
       send(data);
     }catch{res.writeHead(404).end();}
   });
@@ -163,7 +163,7 @@ for(const from of ['2.0','2.0.1','2.2.2']) test('Transition '+from+' → 2.2.3, 
   fault=true;
   await p.click('#resetApp');
   await p.waitForFunction(()=>document.querySelector('#cacheStatus').textContent.includes('impossible'));
-  assert.ok(await p.evaluate(async()=>!!(await caches.match('./styles.css?v=2.2.3'))));
+  assert.ok(await p.evaluate(async()=>!!(await caches.match('./styles.css?v=2.3.0'))));
   fault=false;
   await p.click('#resetApp');
   await p.waitForFunction(()=>document.querySelector('#cacheStatus').textContent.includes('renouvelé'));
@@ -176,9 +176,9 @@ for(const from of ['2.0','2.0.1','2.2.2']) test('Transition '+from+' → 2.2.3, 
   await p.click('#checkApp');
   await p.waitForSelector('#applyApp');
   await Promise.all([p.waitForEvent('load'),p.click('#applyApp')]);
-  assert.equal(await p.textContent('#appVersion'),'2.3');
+  assert.equal(await p.textContent('#appVersion'),'2.4.0');
   assert.equal(await other.inputValue('#fName'),'Saisie non validée');
   await other.waitForFunction(()=>document.querySelector('#applyApp')?.textContent==='Recharger');
-  assert.equal(await other.textContent('#appVersion'),'2.2.3');
+  assert.equal(await other.textContent('#appVersion'),'2.3.0');
   assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage[k]),key),old);
 });

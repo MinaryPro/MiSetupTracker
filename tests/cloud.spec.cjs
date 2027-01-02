@@ -353,3 +353,30 @@ test('Connexion simulée, mot de passe jamais conservé et URL hors Firebase ref
   assert.equal(await p.inputValue('#syncPassword'),'');
   assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(localStorage)),/uniquement-fictif/);
 });
+
+test('Les estimations sont transférées avec les fiches sans changer le prix payé',async t=>{
+  const first = await connected(t);
+  await send(first,{updatedAt:1700000000000,state:{items:[sample({purchasePrice:155})]}});
+  await status(first,'Sauvegardé');
+  await first.click('.card[data-id]');
+  await first.click('#resaleEditor > summary');
+  await first.fill('#resaleModel','Modèle de test');
+  await first.selectOption('#resaleCondition','good');
+  await first.click('#resaleManual > summary');
+  for (const [field,value] of [['Low','70'],['Value','80'],['High','95'],['Note','Devis fictif']]) {
+    await first.fill('#resale'+field,value);
+  }
+  await first.click('#saveBtn');
+  await first.waitForFunction(()=>mock.writes.length === 1);
+  const envelope = await first.evaluate(()=>mock.remote);
+  assert.equal(envelope.state.items[0].purchasePrice,155);
+  assert.equal(envelope.state.items[0].resale.manual.value,8000);
+  // Realtime Database supprime les tableaux vides.
+  delete envelope.state.items[0].resale.observations;
+  const second = await connected(t);
+  await send(second,envelope);
+  await status(second,'Sauvegardé');
+  assert.equal((await state(second)).items[0].resale.manual.value,8000);
+  assert.equal((await state(second)).items[0].purchasePrice,155);
+  assert.equal(await second.evaluate(()=>mock.writes.length),0);
+});

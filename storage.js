@@ -85,6 +85,7 @@ function createStorage(categories) {
       check(!row.groupId || groups.has(row.groupId), 'groupe absent');
       check(row.status === 'owned' || row.status === 'wish', 'statut');
       check(row.quantity == null || (number(row.quantity) && Number.isInteger(+row.quantity) && +row.quantity > 0), 'quantité');
+      if (row.resale != null) row.resale = resale.normalize(row.resale);
       check(row.history == null || (Array.isArray(row.history) && row.history.every(h =>
         object(h) && number(h.price) && typeof h.date === 'string')), 'historique de prix');
     }

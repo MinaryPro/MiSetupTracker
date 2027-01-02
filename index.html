@@ -9,19 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="MiSetupTracker">
 <meta name="theme-color" content="#08080a">
 <meta name="format-detection" content="telephone=no">
-<title>MiSetupTracker 2.2.3</title>
+<title>MiSetupTracker 2.3.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230a84ff%22%2F%3E%3Cstop%20offset%3D%2255%25%22%20stop-color%3D%22%235e5ce6%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23bf5af2%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%2218%22%20y%3D%2218%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%2F%3E%3Crect%20x%3D%2227%22%20y%3D%2227%22%20width%3D%2210%22%20height%3D%2210%22%2F%3E%3Cpath%20d%3D%22M27%208v8%22%2F%3E%3Cpath%20d%3D%22M37%208v8%22%2F%3E%3Cpath%20d%3D%22M27%2048v8%22%2F%3E%3Cpath%20d%3D%22M37%2048v8%22%2F%3E%3Cpath%20d%3D%22M8%2027h8%22%2F%3E%3Cpath%20d%3D%22M8%2037h8%22%2F%3E%3Cpath%20d%3D%22M48%2027h8%22%2F%3E%3Cpath%20d%3D%22M48%2037h8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.2.3">
-<link rel="manifest" href="./manifest.webmanifest?v=2.2.3">
-<link rel="stylesheet" href="./styles.css?v=2.2.3">
-<script defer src="./storage.js?v=2.2.3"></script>
-<script defer src="./google.js?v=2.2.3"></script>
-<script defer src="./cloud.js?v=2.2.3"></script>
-<script defer src="./reports.js?v=2.2.3"></script>
-<script defer src="./files.js?v=2.2.3"></script>
-<script defer src="./pwa.js?v=2.2.3"></script>
-<script defer src="./profile.js?v=2.2.3"></script>
-<script defer src="./app.js?v=2.2.3"></script>
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2.3.0">
+<link rel="manifest" href="./manifest.webmanifest?v=2.3.0">
+<link rel="stylesheet" href="./styles.css?v=2.3.0">
+<script defer src="./storage.js?v=2.3.0"></script>
+<script defer src="./resale.js?v=2.3.0"></script>
+<script defer src="./google.js?v=2.3.0"></script>
+<script defer src="./cloud.js?v=2.3.0"></script>
+<script defer src="./reports.js?v=2.3.0"></script>
+<script defer src="./files.js?v=2.3.0"></script>
+<script defer src="./pwa.js?v=2.3.0"></script>
+<script defer src="./profile.js?v=2.3.0"></script>
+<script defer src="./app.js?v=2.3.0"></script>
 </head>
 <body>
 <!-- Illustration vectorielle de l’état initial, indépendante du réseau. -->
@@ -131,12 +132,6 @@
             </button>
           </div>
         </div>
-        <button class="icon-btn mobile-collapsible" id="importBtn" title="Importer une sauvegarde JSON" aria-label="Importer une sauvegarde JSON">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </button>
-        <button class="icon-btn mobile-collapsible" id="exportBtn" title="Exporter une sauvegarde JSON" aria-label="Exporter une sauvegarde JSON">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
 
         <div class="export-menu-wrap mobile-only-flex" id="mobileMoreWrap">
           <button class="icon-btn" id="mobileMoreBtn" title="Plus d’actions" aria-label="Plus d’actions" aria-controls="mobileMoreMenu" aria-expanded="false">
@@ -150,14 +145,6 @@
             <button type="button" class="export-menu-item" data-relay="exportReportBtn">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
               Exporter le bilan
-            </button>
-            <button type="button" class="export-menu-item" data-relay="importBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              Importer une sauvegarde
-            </button>
-            <button type="button" class="export-menu-item" data-relay="exportBtn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Exporter une sauvegarde
             </button>
           </div>
         </div>
@@ -217,6 +204,16 @@
           <div class="bilan-value green" id="statSavings">0 €</div>
         </div>
       </div>
+      <section class="resale-dashboard" aria-labelledby="resaleHeading">
+        <h2 id="resaleHeading">Valeur de revente</h2>
+        <dl class="resale-values">
+          <div><dt>Revente estimée</dt><dd id="statResale">Inconnue</dd></div>
+          <div><dt>Achat renseigné</dt><dd id="statResalePurchase">Inconnu</dd></div>
+          <div><dt>Écart comparable</dt><dd id="statResaleDifference">Inconnu</dd></div>
+          <div><dt>Décote comparable</dt><dd id="statDepreciation">Inconnue</dd></div>
+        </dl>
+        <p class="hint" id="statResaleCoverage"></p>
+      </section>
     </div>
   <div class="collection-tools">
       <div class="segmented" id="viewSeg" role="group" aria-label="Regrouper les composants">
@@ -313,6 +310,48 @@
     </div>
     <p class="hint price-hint">Indique le prix actuel et, si tu l’as déjà acheté, le prix payé par unité. Le bilan tient compte de la quantité.</p>
     </div>
+    <details class="field resale-editor" id="resaleEditor">
+      <summary>Estimation d’occasion</summary>
+      <p class="hint">Relève des ventes ou des annonces du même modèle, dans un état comparable. Saisis les prix unitaires en euros hors livraison.</p>
+      <div class="field-row">
+        <div class="field"><label for="resaleModel">Modèle exact</label><input id="resaleModel" maxlength="180" placeholder="Référence et variante"></div>
+        <div class="field"><label for="resaleCondition">État du produit</label><select id="resaleCondition"><option value="">Choisir…</option></select></div>
+      </div>
+      <label class="resale-check"><input id="resaleIncluded" type="checkbox"> Accessoire déjà compris dans la valeur d’un autre produit du groupe</label>
+      <div class="resale-actions">
+        <a id="resaleSoldLink" target="_blank" rel="noopener noreferrer" hidden>Voir les ventes eBay</a>
+        <button type="button" class="ghost-btn" id="resaleAdd">Ajouter un comparable</button>
+      </div>
+      <div id="resaleRows"></div>
+      <template id="resaleRowTemplate">
+        <fieldset class="resale-comparable">
+          <legend>Comparable</legend>
+          <div class="field-row">
+            <div class="field"><label>Prix (€)<input data-resale="price" type="number" inputmode="decimal" min="0.01" step="0.01"></label></div>
+            <div class="field"><label>Date de vente ou de relevé<input data-resale="date" type="date"></label></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Type<select data-resale="kind"><option value="sold">Vente conclue</option><option value="offer">Annonce active</option></select></label></div>
+            <div class="field"><label>Lien source<input data-resale="url" type="url" maxlength="700" placeholder="https://…"></label></div>
+          </div>
+          <button type="button" class="ghost-btn" data-remove-comparable>Retirer ce comparable</button>
+        </fieldset>
+      </template>
+      <details class="resale-manual" id="resaleManual">
+        <summary>Corriger l’estimation manuellement</summary>
+        <div class="field-row">
+          <div class="field"><label for="resaleLow">Minimum (€)</label><input id="resaleLow" type="number" inputmode="decimal" min="0" step="0.01"></div>
+          <div class="field"><label for="resaleValue">Valeur retenue (€)</label><input id="resaleValue" type="number" inputmode="decimal" min="0" step="0.01"></div>
+          <div class="field"><label for="resaleHigh">Maximum (€)</label><input id="resaleHigh" type="number" inputmode="decimal" min="0" step="0.01"></div>
+          <div class="field"><label for="resaleDate">Date</label><input id="resaleDate" type="date"></div>
+        </div>
+        <div class="field"><label for="resaleNote">Motif ou référence</label><input id="resaleNote" maxlength="200"></div>
+      </details>
+      <p id="resaleEstimate" class="hint" role="status"></p>
+      <ul id="resaleSources" class="resale-sources"></ul>
+    </details>
+
+
 
     </div>
     <div class="modal-column">
@@ -573,7 +612,11 @@
       </section>
 
       <section class="storage-section settings-sec-storage">
-        <h2>Stockage local</h2>
+        <h2>Sauvegarde et données</h2>
+        <div class="resale-actions">
+          <button type="button" class="ghost-btn" id="importBtn">Importer un JSON</button>
+          <button type="button" class="ghost-btn" id="exportBtn">Exporter un JSON</button>
+        </div>
         <div class="storage-bar-track"><div class="storage-bar-fill" id="storageBarFill"></div></div>
         <div id="storageUsageLabel"></div>
         <p class="hint">Les images téléchargées occupent de la place dans le navigateur. Exporte une sauvegarde JSON avant de les compresser.</p>
@@ -598,8 +641,8 @@
         <div class="app-panel">
           <div>
             <div class="app-identity">
-              <img src="./icon-180.png?v=2.2.3" width="46" height="46" alt="">
-              <div><h3>MiSetupTracker</h3>Version <span id="appVersion">2.2.3</span> · <span id="appMode">Navigateur</span></div>
+              <img src="./icon-180.png?v=2.3.0" width="46" height="46" alt="">
+              <div><h3>MiSetupTracker</h3>Version <span id="appVersion">2.3.0</span> · <span id="appMode">Navigateur</span></div>
             </div>
             <dl class="app-health">
               <div><dt>Connexion</dt><dd id="appNetwork"></dd></div>
@@ -618,6 +661,7 @@
             <button type="button" class="btn btn-primary" id="applyApp" hidden>Mettre à jour maintenant</button>
             <details>
               <summary>Historique des nouveautés</summary>
+              <p class="hint"><strong>2.3.0</strong> · Brouillons protégés, estimation d’occasion et sauvegardes dans les réglages.</p>
               <p class="hint"><strong>2.2.3</strong> · Installation distincte de MiWatchList dans Edge.</p>
               <p class="hint"><strong>2.2.2</strong> · Nom et photo de profil personnalisés sur cet appareil.</p>
               <p class="hint"><strong>2.1</strong> · Profil dans la barre du haut, suivi de la synchronisation, corbeille locale et mises à jour intégrées.</p>

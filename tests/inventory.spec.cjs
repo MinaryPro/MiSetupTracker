@@ -83,6 +83,7 @@ test('Dupliquer produit une nouvelle fiche indépendante uniquement à la valida
   const p = await setup(browser, t, { data: { items: [original] } });
   await p.click('.card[data-id]');
   await p.click('#duplicateBtn');
+  p.once('dialog',d=>d.accept());
   await p.keyboard.press('Escape');
   assert.deepEqual((await state(p)).items, [original]);
   await p.click('.card[data-id]');
@@ -124,6 +125,7 @@ test('Ancien lien incomplet, recherche Amazon simulée et ouverture du lien corr
   assert.equal((await state(p)).items[0].url, 'https://catalogue.test/fiche');
   await p.click('.card[data-id]');
   await p.fill('#fName', 'Brouillon');
+  p.once('dialog',d=>d.accept());
   await p.click('#closeModal');
   assert.equal((await state(p)).items[0].name, item.name);
 });
@@ -188,6 +190,7 @@ test('Un groupe créé depuis une fiche reste provisoire jusqu’à la validatio
   await p.click('.card[data-id]');
   p.once('dialog', d => d.accept('Groupe abandonné'));
   await p.selectOption('#fGroup', '__new__');
+  p.once('dialog',d=>d.accept());
   await p.keyboard.press('Escape');
   assert.equal((await state(p)).groups.length, 0);
   await p.click('.card[data-id]');

@@ -1,4 +1,4 @@
-# MiSetupTracker 2.2.3
+# MiSetupTracker 2.3.0
 
 MiSetupTracker suit le matériel que tu possèdes et les achats que tu envisages. L’inventaire fonctionne localement. Un compte Firebase est facultatif pour retrouver les données sur plusieurs appareils.
 
@@ -26,7 +26,7 @@ En cas de fichiers manquants, la réparation recharge les ressources statiques d
 2. Rassemble des composants dans un groupe, par exemple un PC. Renseigne le prix payé pour l’ensemble si tu l’as acheté en lot.
 3. Passe de **Groupes** à **Catégories**. En ordre manuel, sans filtre, déplace les poignées à la souris, au toucher ou avec les flèches du clavier.
 4. Utilise **Bilan** pour afficher ou masquer les montants. Le choix reste sur cet appareil, comme le thème sombre, clair ou système.
-5. Les actions d’import et d’export se trouvent dans la barre du haut ou le menu **⋮** sur mobile.
+5. Importe, exporte ou restaure une sauvegarde JSON dans **Réglages → Sauvegarde et données**. Les bilans PNG et PDF restent dans la barre du haut.
 
 | Touche | Action |
 | --- | --- |
@@ -83,6 +83,7 @@ Le site est statique. Sers la racine du dépôt en HTTP local pour tester le ser
 | cloud.js | Authentification, flux temps réel et conflits |
 | google.js | Connexion Google, profil et association à un compte existant |
 | reports.js | Génération locale des bilans PNG et PDF |
+| resale.js | Observations d’occasion, estimation et bilan de revente |
 | pwa.js, manifest.webmanifest, sw.js, icon.svg, icon-*.png | Installation, mise à jour et fonctionnement hors ligne |
 | profile.js | Compte, état réseau et synchronisation dans la barre du haut |
 
@@ -103,3 +104,23 @@ Si un appareil affiche encore l’ancienne photo, utilise **Actualiser le profil
 ## Installer les deux applications dans Edge
 
 MiSetupTracker et MiWatchList ont des identifiants d’installation distincts. Pour remplacer un ancien raccourci partagé, exporte d’abord les données, puis retire le raccourci depuis `edge://apps` en laissant décochée toute option de suppression des données. Ouvre ensuite [la page de MiSetupTracker](https://minarypro.github.io/MiSetupTracker/) dans Edge et utilise le bouton d’installation de la barre d’adresse. Répète l’opération depuis la page de MiWatchList.
+
+## Brouillon de fiche
+
+La croix ou **Échap** ferme la fiche. Une modification non enregistrée demande confirmation. Le brouillon reste dans l’onglet lorsqu’on passe à une autre application. Si le navigateur conserve la session de cet onglet, le brouillon réapparaît après rechargement. Si la fiche d’origine a changé entre-temps, la reprise propose de créer une nouvelle fiche. Enregistre le produit avant de fermer définitivement l’onglet. Le brouillon ne fait pas partie des exports ni des données cloud.
+
+## Estimer la revente
+
+Dans une fiche, ouvre **Estimation d’occasion**. Indique la référence et la variante exactes, l’état et jusqu’à douze comparables. Garde le même périmètre que le produit vendu, par exemple la même capacité, les mêmes accessoires et des prix unitaires en euros hors livraison. Saisis le prix conclu et la date de vente, ou le prix demandé et la date de consultation d’une annonce active. L’application utilise les ventes si elle en dispose, sinon les annonces. Elle calcule la médiane et indique les bornes observées, la date du relevé le plus récent, les liens effectivement utilisés et la fiabilité. Une fiabilité bonne demande au moins cinq ventes relativement proches et une vente récente. Les relevés de plus de 180 jours sont exclus. Sans source récente ni correction, la valeur reste inconnue.
+
+Une correction manuelle datée avec motif et fourchette remplace temporairement le résultat. Elle expire après 180 jours. Une valeur de zéro peut être saisie volontairement, par exemple pour une pièce sans valeur marchande. Elle reste identifiable comme estimation manuelle.
+
+Le bilan couvre les fiches **possédées** et multiplie les montants unitaires par la quantité. Marque comme inclus un accessoire déjà compris dans la valeur d’un autre produit possédé du même groupe. Le bilan ne l’ajoute pas une deuxième fois. Un prix de lot entièrement possédé remplace la somme des prix d’achat individuels. L’achat et la revente affichent chacun leur sous-total connu. L’écart est la revente moins l’achat. La décote est la perte rapportée à l’achat lorsque ce total est positif. Ils comparent uniquement les produits dont les deux montants sont connus. Un lot acheté à un prix global doit avoir une estimation complète avant d’entrer dans cette comparaison. Aucun prix d’achat enregistré n’est modifié.
+
+### Sources et automatisation
+
+- Le lien dans la fiche ouvre les ventes terminées eBay dans un autre onglet et transmet seulement le modèle que tu as saisi. Pour vérifier le prix conclu ou chercher des ventes plus anciennes, eBay propose Product Research dans le Hub vendeur. [Aide eBay sur Product Research](https://www.ebay.com/help/selling/selling-tools/terapeak-research-and-SEO?id=4853)
+- L’API eBay Browse peut rechercher des annonces actives par référence ou mot-clé. L’accès en production demande une approbation et OAuth. Une intégration GitHub Pages nécessiterait un service de confiance pour les secrets d’application. L’API Marketplace Insights qui donne des informations sur les ventes reste restreinte. Les annonces actives seules ne garantissent pas le montant réellement payé. [Exigences eBay](https://developer.ebay.com/api-docs/buy/static/buy-requirements.html) · [Filtres eBay et restrictions](https://developer.ebay.com/api-docs/buy/static/ref-buy-browse-filters.html)
+- Leboncoin restreint l’extraction automatisée dans ses conditions. Back Market fournit des devis de reprise pour certains appareils. Un devis de professionnel peut servir de référence pour une correction manuelle, avec son contexte dans le motif. [Conditions Leboncoin](https://www.leboncoin.fr/dc/cgu) · [Reprise Back Market](https://www.backmarket.fr/fr-fr/buyback/upgrade)
+
+Cette version automatise le calcul à partir des prix relevés par l’utilisateur. Elle fonctionne sans collecte automatique des annonces, sans nouvelle API et sans clé à configurer.
