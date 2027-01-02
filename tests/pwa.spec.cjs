@@ -172,8 +172,12 @@ for(const from of ['2.0','2.0.1','2.2.3']) test('Transition '+from+' → 2.3.0, 
   await other.goto(home);
   await other.click('.card-action');
   await other.fill('#fName','Saisie non validée');
+  await p.bringToFront();
+  if (!await p.isVisible('#settingsOverlay.show')) await p.click('#settingsBtn');
+  const checkApp = p.locator('#checkApp');
+  await checkApp.scrollIntoViewIfNeeded();
   next=true;
-  await p.click('#checkApp');
+  await checkApp.click();
   await p.waitForSelector('#applyApp');
   await Promise.all([p.waitForEvent('load'),p.click('#applyApp')]);
   assert.equal(await p.textContent('#appVersion'),'2.4.0');
