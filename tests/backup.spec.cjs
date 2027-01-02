@@ -8,7 +8,12 @@ let browser;
 beforeEach(async () => { browser ??= await launch(); });
 after(async () => { await browser?.close(); });
 
+async function openBackup(p) {
+  if (!await p.isVisible('#settingsOverlay.show')) await p.click('#settingsBtn');
+}
+
 async function download(p, selector, ext) {
+  if (selector === '#exportBtn') await openBackup(p);
   const pending = p.waitForEvent('download', { timeout: 15000 });
   await p.click(selector);
   const file = await pending;
@@ -17,6 +22,7 @@ async function download(p, selector, ext) {
 }
 
 async function upload(p, contents) {
+  await openBackup(p);
   const pending = p.waitForEvent('filechooser');
   await p.click('#importBtn');
   const chooser = await pending;
@@ -44,7 +50,7 @@ test('Import historique, export JSON sans données de connexion et restauration 
   assert.deepEqual(exported.items[0].history, legacy.items[0].history);
   assert.deepEqual(exported.groups, []);
   assert.equal(exported.showSavings, true);
-  await p.click('#settingsBtn');
+  await openBackup(p);
   await p.click('#undoBackupBtn');
   await waitForItem(p, initial.items[0].id);
   await p.reload();
@@ -74,7 +80,7 @@ test('Un échec de quota lors du deuxième import préserve aussi la première c
   assert.match(await fail,/enregistrement/);
   assert.equal((await state(p)).items[0].price,125);
   await p.reload();
-  await p.click('#settingsBtn');
+  await openBackup(p);
   await p.click('#undoBackupBtn');
   await waitForItem(p,'test-1');
   assert.equal((await state(p)).items[0].price,250);

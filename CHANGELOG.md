@@ -1,5 +1,11 @@
 # Historique de MiSetupTracker
 
+## 2.3.0 — Brouillons et valeur d’occasion
+
+- Fermeture explicite des fiches, confirmation avant abandon et récupération du brouillon de l’onglet.
+- Estimations d’occasion sourcées à partir de comparables, correction manuelle et bilan à couverture explicite.
+- Import et export JSON regroupés dans Sauvegarde et données.
+
 ## 2.2.3 — Installation dans Edge
 
 - Identifiant d’installation dédié à MiSetupTracker pour cohabiter avec MiWatchList sur GitHub Pages.

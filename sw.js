@@ -2,11 +2,11 @@
 
 // Chaque version fonctionne avec sa propre liste de fichiers. Ne jamais mettre
 // les réponses Firebase ni les données utilisateur dans le cache de l’application.
-const VERSION = '2.2.3';
+const VERSION = '2.3.0';
 const root = self.registration.scope;
 const prefix = 'misetuptracker:' + root + ':';
 const shell = prefix + VERSION;
-const assets = ['styles.css','storage.js','google.js','cloud.js','files.js','reports.js','app.js',
+const assets = ['styles.css','resale.js','storage.js','google.js','cloud.js','files.js','reports.js','app.js',
   'pwa.js','profile.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png'];
 const url = path => new URL(path, root).href;
 const home = url('index.html');

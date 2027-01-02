@@ -125,6 +125,22 @@
     var savings = document.getElementById('statSavings');
     savings.textContent = euro(stats.savings);
     savings.style.color = stats.savings < 0 ? 'var(--red)' : '';
+    renderResaleStats();
+  }
+
+  function renderResaleStats(){
+    const estimate = resale.totals(state.items,state.groups);
+    const money = (value,unknown) => value == null ? unknown : euro(value/100);
+    document.getElementById('statResale').textContent = money(estimate.value,'Inconnue');
+    document.getElementById('statResalePurchase').textContent = money(estimate.purchase,'Inconnu');
+    document.getElementById('statResaleDifference').textContent = money(estimate.difference,'Inconnu');
+    document.getElementById('statDepreciation').textContent = estimate.depreciation == null ? 'Inconnue' :
+      new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(estimate.depreciation)+' %';
+    document.getElementById('statResaleCoverage').textContent =
+      estimate.estimated+' sur '+estimate.eligible+' fiches estimées' +
+      (estimate.value == null ? '' : ' · Fourchette '+money(estimate.low)+' à '+money(estimate.high)) +
+      ' · Achats renseignés pour '+estimate.purchaseKnown+' fiches · Comparaison achat/revente sur '+estimate.comparable+' fiches' +
+      (estimate.included ? ' · '+estimate.included+' accessoire(s) compris dans un lot' : '') + '.';
   }
 
   function searchText(s){
@@ -658,7 +674,7 @@
     return compressDataUrl(dataUrl, 480, 0.72);
   }
 
-  function imageField(inputId, previewId, fetchId, saveId){
+  function imageField(inputId, previewId, fetchId, saveId, onPrepared){
     var field = document.getElementById(inputId);
     var preview = document.getElementById(previewId);
     var wrap = document.getElementById(previewId + 'Wrap');
@@ -700,6 +716,7 @@
         if(request !== controller) return;
         pending = result;
         refresh();
+        onPrepared?.();
         showToast('Image prête à enregistrer');
       } catch {
         if(request === controller) showToast('Téléchargement impossible. Le lien sera conservé.');
@@ -721,6 +738,7 @@
         preview.removeAttribute('src');
         wrap.style.display = 'none';
       },
+      draft:() => ({imageUrl:field.value,imageData:pending}),
       read:function(){
         var url = field.value.trim();
         if(url && url !== original && !validImage(url)) return invalidField(field, 'Adresse d’image invalide.');
@@ -729,7 +747,7 @@
     };
   }
   var groupImage = imageField('gImageUrl','gImagePreview','gFetchImageBtn','groupSaveBtn');
-  var itemImage = imageField('fImageUrl','imagePreview','fetchImageBtn','saveBtn');
+  var itemImage = imageField('fImageUrl','imagePreview','fetchImageBtn','saveBtn',scheduleDraft);
 
   // ---------- Groupes ----------
   var editingGroupId = null;
@@ -861,11 +879,93 @@
       '</svg><div class="hint" style="margin-top:0">Minimum ' + euro(low/100) + ' · Maximum ' + euro(high/100) + '</div></div>';
   }
 
+
+  const resaleEditor = resale.editor(document.getElementById('resaleEditor'),euro);
+  const draftKey = owner => 'setupTracker.itemDraft:' + owner;
+  const draftFields = ['fName','fBrand','fQuantity','fPrice','fPurchasePrice','fUrl','fNote'];
+  let draftBaseline, draftSource, draftTimer, draftWarning = false;
+  function captureDraft() {
+    return {
+      fields:Object.fromEntries(draftFields.map(id => [id,document.getElementById(id).value])),
+      category:selectedCategory, status:selectedStatus, group:groupSelect.value,
+      draftGroup, duplicate:Boolean(draftSource && !editingId), image:itemImage.draft(), resale:resaleEditor.raw()
+    };
+  }
+  function draftChanged() {
+    return JSON.stringify(captureDraft()) !== draftBaseline ||
+      draftFields.some(id => document.getElementById(id).validity.badInput);
+  }
+  function storeDraft() {
+    clearTimeout(draftTimer);
+    if (!overlay.classList.contains('show') || !editingOwner) return;
+    const key = draftKey(editingOwner);
+    try {
+      if (!draftChanged()) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, JSON.stringify({
+        owner:editingOwner, source:draftSource, original:state.items.find(i=>i.id===draftSource)?.updatedAt ?? null,
+        form:captureDraft()
+      }));
+    } catch {
+      if (!draftWarning) showToast('Le brouillon reste ouvert. Impossible de le conserver après rechargement.');
+      draftWarning = true;
+    }
+  }
+  function scheduleDraft() {
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(storeDraft,250);
+  }
+  overlay.addEventListener('input',scheduleDraft);
+  overlay.addEventListener('change',scheduleDraft);
+  overlay.addEventListener('click',event => {
+    if (event.target.closest('#catPicker,#statusToggle,#duplicateBtn')) scheduleDraft();
+  });
+  document.addEventListener('visibilitychange',() => { if (document.hidden) storeDraft(); });
+  addEventListener('pagehide',storeDraft);
+
+  function restoreDraft() {
+    try {
+      const owner = storage.trash.owner();
+      if (!owner) return;
+      const draft = JSON.parse(sessionStorage.getItem(draftKey(owner)));
+      if (!draft || draft.owner !== owner) return;
+      const item = state.items.find(i=>i.id===draft.source);
+      if (draft.source && (!item || (item.updatedAt ?? null) !== draft.original)) {
+        // La version enregistrée peut avoir changé avant la reprise de l’onglet.
+        if (!confirm('La fiche d’origine a changé. Récupérer ta saisie dans une nouvelle fiche ?')) return;
+        draft.source = null;
+      }
+      openModal(draft.source);
+      const data = draft.form;
+      for (const id of draftFields) document.getElementById(id).value = data.fields[id] ?? '';
+      if (allCategories().some(c=>c.id===data.category)) selectedCategory = data.category;
+      selectedStatus = data.status === 'owned' ? 'owned' : 'wish';
+      if (data.draftGroup) draftGroup = data.draftGroup;
+      buildGroupSelect(draftGroup?.id === data.group || state.groups.some(g=>g.id===data.group) ? data.group : '');
+      itemImage.open(data.image);
+      if (data.resale) {
+        const changed = JSON.stringify(data.resale) !== JSON.stringify(resaleEditor.raw());
+        resaleEditor.apply(data.resale);
+        if (changed) document.getElementById('resaleEditor').open = true;
+      }
+      refreshCatPicker();
+      refreshStatusToggle();
+      if (data.duplicate && draft.source) {
+        editingId = null;
+        document.getElementById('duplicateBtn').style.display = 'none';
+        document.getElementById('deleteBtn').style.display = 'none';
+        document.getElementById('historyField').style.display = 'none';
+        document.getElementById('modalTitle').textContent = 'Dupliquer le composant';
+      }
+      showToast('Brouillon récupéré');
+    } catch { /* Une copie illisible ne bloque pas l’inventaire. */ }
+  }
+
   function openModal(id, presetCategory, presetGroup){
     var item = id ? state.items.find(function(it){ return it.id === id; }) : null;
     if(id && !item) return;
     if(!allCategories().length) return addCustomCategory(true);
-    editingId = id;
+    editingId = draftSource = id || null;
+    draftWarning = false;
     editingOwner = storage.trash.owner();
     draftGroup = null;
     selectedCategory = item ? item.category : (presetCategory || allCategories()[0].id);
@@ -881,6 +981,7 @@
     document.getElementById('fUrl').value = (item && item.url) || '';
     document.getElementById('fNote').value = (item && item.note) || '';
     itemImage.open(item);
+    resaleEditor.open(item?.resale);
     selectedStatus = item ? item.status : (currentFilter === 'owned' ? 'owned' : 'wish');
     refreshStatusToggle();
 
@@ -902,6 +1003,7 @@
 
     document.getElementById('deleteBtn').style.display = item ? 'flex' : 'none';
     document.getElementById('duplicateBtn').style.display = item ? 'inline-flex' : 'none';
+    draftBaseline = JSON.stringify(captureDraft());
     overlay.classList.add('show');
   }
 
@@ -921,13 +1023,19 @@
   });
 
   function closeModal(){
+    clearTimeout(draftTimer);
+    try { sessionStorage.removeItem(draftKey(editingOwner)); } catch { /* Stockage indisponible. */ }
     overlay.classList.remove('show');
     editingId = null;
     draftGroup = null;
     itemImage.close();
   }
-  document.getElementById('closeModal').addEventListener('click', closeModal);
-  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeModal(); });
+  // La fin d’un glissement de sélection peut déclencher un clic sur le fond.
+  // La fiche se ferme seulement avec une action explicite.
+  document.getElementById('closeModal').addEventListener('click', () => {
+    if (trashBusy || (draftChanged() && !confirm('Abandonner les modifications non enregistrées ?'))) return;
+    closeModal();
+  });
   document.getElementById('addItemBtn').addEventListener('click', function(){ openModal(null); });
   document.getElementById('duplicateBtn').addEventListener('click', function(){
     if(!editingId) return;
@@ -942,6 +1050,7 @@
   });
 
   document.getElementById('saveBtn').addEventListener('click', function(){
+    if (!editingOwner || editingOwner !== storage.trash.owner()) return showToast('Le compte a changé. Vérifie la session avant d’enregistrer.');
     var nameField = document.getElementById('fName');
     var name = nameField.value.trim();
     if(!name) return invalidField(nameField, 'Indique le nom du composant.');
@@ -962,6 +1071,12 @@
     if(url && url !== item.url && !validLink(url)) return invalidField(urlField, 'Utilise une adresse HTTP ou HTTPS.');
     var image = itemImage.read();
     if(!image) return;
+    let quote;
+    try { quote = resaleEditor.read(); } catch (error) {
+      document.getElementById('resaleEditor').open = true;
+      showToast(error.message);
+      return;
+    }
     var groupId = groupSelect.value || null;
     var moved = (item.groupId || null) !== groupId || item.category !== selectedCategory;
     var ownershipChanged = item.status !== selectedStatus;
@@ -977,6 +1092,7 @@
       quantity:quantity, price:price, purchasePrice:purchasePrice, url:url,
       note:document.getElementById('fNote').value.trim(), status:selectedStatus,
       category:selectedCategory, groupId:groupId, updatedAt:Date.now()});
+    if (quote) item.resale = quote; else delete item.resale;
     if(!saveState()) return;
     closeModal();
     if(isNew || moved){
@@ -1002,6 +1118,7 @@
 
   document.getElementById('deleteBtn').addEventListener('click', async function(){
     if (!editingId || trashBusy || replacing) return;
+    if (draftChanged() && !confirm('Abandonner les modifications non enregistrées avant de supprimer ?')) return;
     if (!confirm('Placer ce composant dans la corbeille de cet appareil pendant 30 jours ?')) return;
     const id = editingId;
     trashBusy = this.disabled = true;
@@ -1650,4 +1767,5 @@
     }
   });
 
+  restoreDraft();
 })();

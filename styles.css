@@ -222,7 +222,7 @@ h1 { margin: 0; font-size: clamp(25px, 3vw, 34px); line-height: 1.1; font-weight
 .export-menu-item svg { color: var(--text-tertiary); }
 
 /* Bilan, replié par défaut */
-.bilan { margin-bottom: 24px; animation: appear .2s var(--ease); }
+.bilan { flex-direction: column; gap: 10px; margin-bottom: 24px; animation: appear .2s var(--ease); }
 .bilan-stats {
   display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); flex: 1; min-width: 0;
   padding: 19px 0; background: var(--bg-elevated);
@@ -763,3 +763,21 @@ html.modal-open, html:has(dialog[open]) { overflow: hidden; }
 
 #profilePreview { object-fit: cover; border-radius: 50%; margin-bottom: .5rem; }
 #profileEditor .profile-actions + .profile-actions { margin-top: .5rem; }
+
+.resale-dashboard { min-width: 0; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--bg-elevated); padding: 10px clamp(12px, 2vw, 24px); }
+.resale-dashboard h2 { font-size: 15px; margin: 0 0 10px; }
+.resale-values { display: grid; grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 12px; margin: 0; }
+.resale-values dt { color: var(--text-secondary); font-size: 12px; }
+.resale-values dd { margin: 4px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .resale-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; }
+  .resale-dashboard .hint { margin-bottom: 0; }
+}
+.resale-editor summary { cursor: pointer; font-weight: 600; }
+.resale-editor details { margin-top: 12px; }
+.resale-editor .resale-check { display: flex; align-items: flex-start; gap: 8px; }
+.resale-editor .resale-check input { width: auto; }
+.resale-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block: 8px; }
+.resale-comparable { margin: 8px 0; padding: 10px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.resale-sources { margin: 0; padding-inline-start: 20px; overflow-wrap: anywhere; }
+.resale-editor a { color: var(--accent); }
